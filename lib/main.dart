@@ -3,6 +3,7 @@ import 'package:device_preview/device_preview.dart';
 import 'package:flutter/foundation.dart';
 
 import 'register_page.dart' show RegisterPage;
+import 'landing_page.dart' show LandingPage;
 
 void main() {
   runApp(
@@ -32,7 +33,7 @@ class EmbimApp extends StatelessWidget {
         scaffoldBackgroundColor: backgroundColor,
         fontFamily: 'Inter',
       ),
-      home: const MobileScreen(),
+      home: const LandingPage(),
     );
   }
 }
