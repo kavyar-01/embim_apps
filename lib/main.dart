@@ -230,68 +230,16 @@ class _CarDetailPageState extends State<CarDetailPage> {
       returnDate: _returnDate!,
     );
 
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Booking summary'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Toyota Fortuner',
-                style: TextStyle(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 16),
-              Text('Pickup: ${displayDate(request.pickup)}'),
-              Text('Return: ${displayDate(request.returnDate)}'),
-              const SizedBox(height: 16),
-              Text(
-                '${request.days} day(s) × '
-                '${rupiah(BookingRequest.dailyPrice)}',
-              ),
-              const SizedBox(height: 8),
-              Text(
-                rupiah(request.total),
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              if (widget.onBooking == null) ...[
-                const SizedBox(height: 16),
-                const Text(
-                  'Demo only. No reservation or payment will be made.',
-                  style: TextStyle(
-                    color: muted,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Back'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(
-                widget.onBooking == null
-                    ? 'Done'
-                    : 'Submit booking',
-              ),
-            ),
-          ],
-        );
-      },
-    );
+    if (!mounted) return;
 
-    if (!mounted ||
-        confirmed != true ||
-        widget.onBooking == null) {
+    if (widget.onBooking == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Pemesanan belum terhubung ke layanan backend.',
+          ),
+        ),
+      );
       return;
     }
 
