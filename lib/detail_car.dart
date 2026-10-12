@@ -986,7 +986,7 @@ class _CarPhoto extends StatelessWidget {
           width: double.infinity,
           fit: BoxFit.cover,
           semanticLabel: '$image rental vehicle',
-          errorBuilder: (_, __, ___) {
+          errorBuilder: (_, error, stackTrace) {
             return SizedBox(
               height: height,
               child: const Center(

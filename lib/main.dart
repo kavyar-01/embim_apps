@@ -3,8 +3,7 @@ import 'package:device_preview/device_preview.dart';
 import 'package:flutter/foundation.dart';
 
 import 'register_page.dart' show RegisterPage;
-import 'landing_page.dart' show LandingPage;
-import 'detail_car.dart' show DetailCarPage;
+import 'landing_page.dart' show EmbimBottomNavBar, LandingPage;
 
 void main() {
   runApp(
@@ -34,6 +33,14 @@ class EmbimApp extends StatelessWidget {
         scaffoldBackgroundColor: backgroundColor,
         fontFamily: 'Inter',
       ),
+      routes: {
+        '/login': (context) => const Scaffold(
+              body: SafeArea(child: LoginPage()),
+              bottomNavigationBar: EmbimBottomNavBar(activeIndex: 3),
+            ),
+        '/register': (context) =>
+            RegisterPage(onLogin: () => Navigator.of(context).pop()),
+      },
       home: const LandingPage(),
     );
   }
@@ -406,13 +413,8 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   const SizedBox(height: 6),
                   TextButton(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (context) => const RegisterPage(),
-                        ),
-                      );
-                    },
+                    onPressed: () =>
+                        Navigator.of(context).pushNamed('/register'),
                     child: const Text(
                       'Create New Account',
                       style: TextStyle(

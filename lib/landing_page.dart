@@ -404,7 +404,7 @@ class LandingPage extends StatelessWidget {
         actions: [
           Center(
             child: TextButton(
-              onPressed: () {},
+              onPressed: () => Navigator.of(context).pushNamed('/login'),
               child: Text(
                 'Login',
                 style: txt(14, weight: .w600, color: kBody),
@@ -413,7 +413,7 @@ class LandingPage extends StatelessWidget {
           ),
           Center(
             child: FilledButton(
-              onPressed: () {},
+              onPressed: () => Navigator.of(context).pushNamed('/register'),
               style: FilledButton.styleFrom(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
@@ -492,26 +492,43 @@ class EmbimBottomNavBar extends StatelessWidget {
               child: Column(
                 mainAxisSize: .min,
                 children: [
-                  Container(
-                    width: 46,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      color: i == activeIndex ? kBlueLight : null,
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: Icon(
-                      icon,
-                      size: 22,
-                      color: i == activeIndex ? kBlue : kMuted,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    label,
-                    style: txt(
-                      12,
-                      weight: .w500,
-                      color: i == activeIndex ? kBlue : kBody,
+                  InkWell(
+                    onTap: i == 3
+                        ? () => Navigator.of(context).pushNamed('/login')
+                        : null,
+                    borderRadius: BorderRadius.circular(16),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 46,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: i == activeIndex ? kBlueLight : null,
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            child: Icon(
+                              icon,
+                              size: 22,
+                              color: i == activeIndex ? kBlue : kMuted,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            label,
+                            style: txt(
+                              12,
+                              weight: .w500,
+                              color: i == activeIndex ? kBlue : kBody,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -918,16 +935,18 @@ Widget _bookingFlowSection() {
           children: [
             _badge(icon, size: 44),
             const SizedBox(width: 16),
-            Column(
-              crossAxisAlignment: .start,
-              children: [
-                Text(
-                  'STEP ${i + 1}',
-                  style: txt(10.5, weight: .w800, color: kBlue, spacing: 0.4),
-                ),
-                const SizedBox(height: 2),
-                Text(title, style: txt(15.5, weight: .w700)),
-              ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: .start,
+                children: [
+                  Text(
+                    'STEP ${i + 1}',
+                    style: txt(10.5, weight: .w800, color: kBlue, spacing: 0.4),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(title, style: txt(15.5, weight: .w700)),
+                ],
+              ),
             ),
           ],
         ),
