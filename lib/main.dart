@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'register_page.dart' show RegisterPage;
 import 'landing_page.dart' show LandingPage;
+import 'detail_car.dart' show DetailCarPage;
 
 void main() {
   runApp(
