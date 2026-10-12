@@ -36,9 +36,7 @@ class CarCatalogMobileApp extends StatelessWidget {
   }
 }
 
-// ============================================================
-// KONSTANTA WARNA DAN FORMATTER
-// ============================================================
+// ===== KONSTANTA WARNA DAN FORMATTER =====
 
 const primaryBlue = Color(0xFF155DFC);
 const pageBackground = Color(0xFFF8FAFC);
@@ -52,9 +50,7 @@ String rupiah(int value) {
   return 'Rp $formatted';
 }
 
-// ============================================================
-// MODEL DAN DATA CONTOH
-// ============================================================
+// ===== MODEL DAN DATA CONTOH =====
 
 class Car {
   final String name;
@@ -215,9 +211,7 @@ const sampleCars = <Car>[
   ),
 ];
 
-// ============================================================
-// HALAMAN CAR CATALOG
-// ============================================================
+// ===== HALAMAN CAR CATALOG =====
 
 class CarCatalogPage extends StatefulWidget {
   final List<Car> cars;
