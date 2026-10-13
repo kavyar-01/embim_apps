@@ -415,6 +415,8 @@ class LandingPage extends StatelessWidget {
             child: FilledButton(
               onPressed: () {},
               style: FilledButton.styleFrom(
+                backgroundColor: kBlue,
+                foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -425,7 +427,7 @@ class LandingPage extends StatelessWidget {
               ),
             ),
           ),
-          // Ikon sidebar (belum berfungsi)
+          // Ikon sidebar (blm bisa)
           IconButton(
             onPressed: () {},
             icon: const Icon(Icons.menu, color: kDark),
@@ -688,7 +690,7 @@ Widget _whyChooseUsSection() {
       'A Driving Experience Like No Other',
       eyebrow: 'WHY CHOOSE US',
       subtitle:
-          'More than just a car rental — we bring comfort, trust, and a '
+          'More than just a car rental we bring comfort, trust, and a '
           'driving freedom for every journey.',
     ),
     // Kartu fitur
@@ -713,7 +715,7 @@ Widget _whyChooseUsSection() {
     Container(
       padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 8),
       decoration: BoxDecoration(
-        color: kBlue,
+        color: const Color.fromARGB(255, 29, 99, 249),
         borderRadius: BorderRadius.circular(24),
       ),
       child: Row(
