@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-void main() {
-  runApp(const EmbimApp());
-}
+import 'landing_page.dart' show EmbimBottomNavBar;
 
 const primaryColor = Color(0xFF155DFC);
 const backgroundColor = Color(0xFFF7F9FB);
@@ -11,36 +9,10 @@ const borderColor = Color(0xFFE5E7EB);
 const textColor = Color(0xFF182234);
 const mutedColor = Color(0xFF99A1AF);
 
-class EmbimApp extends StatelessWidget {
-  const EmbimApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'EMBIM',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: backgroundColor,
-        colorScheme: ColorScheme.fromSeed(seedColor: primaryColor),
-        textTheme: const TextTheme(
-          bodyMedium: TextStyle(color: textColor, fontSize: 13),
-        ),
-      ),
-      home: const RegisterPage(),
-    );
-  }
-}
-
 class RegisterPage extends StatefulWidget {
-  const RegisterPage({
-    super.key,
-    this.onLogin,
-    this.onDestinationSelected,
-  });
+  const RegisterPage({super.key, this.onLogin});
 
   final VoidCallback? onLogin;
-  final ValueChanged<int>? onDestinationSelected;
 
   @override
   State<RegisterPage> createState() => _RegisterPageState();
@@ -55,11 +27,6 @@ class _RegisterPageState extends State<RegisterPage> {
 
   bool _hidePassword = true;
 
-  bool get _hasLength => _password.text.length >= 10;
-  bool get _hasLowercase => RegExp(r'[a-z]').hasMatch(_password.text);
-  bool get _hasUppercase => RegExp(r'[A-Z]').hasMatch(_password.text);
-  bool get _hasNumber => RegExp(r'[0-9]').hasMatch(_password.text);
-
   @override
   void dispose() {
     _name.dispose();
@@ -70,9 +37,7 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   void _message(String text) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(text)),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
   void _register() {
@@ -80,14 +45,9 @@ class _RegisterPageState extends State<RegisterPage> {
 
     if (!_formKey.currentState!.validate()) return;
 
-    // Nomor lokal dikonversi menjadi format internasional.
     final localPhone = _phone.text.replaceFirst(RegExp(r'^0+'), '');
     final internationalPhone = '+62$localPhone';
 
-    // Hubungkan ke API pendaftaran menggunakan:
-    // _name.text.trim(), _email.text.trim(),
-    // internationalPhone, dan _password.text.
-    // Jangan mencetak password atau data pribadi ke log.
 
     _message(
       internationalPhone.isNotEmpty
@@ -102,19 +62,16 @@ class _RegisterPageState extends State<RegisterPage> {
     Widget? suffixIcon,
   }) {
     OutlineInputBorder outline(Color color) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: color),
-        );
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(color: color),
+    );
 
     return InputDecoration(
       hintText: hint,
       hintStyle: const TextStyle(color: mutedColor, fontSize: 13),
       filled: true,
       fillColor: backgroundColor,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 17,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
       prefixIcon: prefixIcon,
       suffixIcon: suffixIcon,
       enabledBorder: outline(borderColor),
@@ -130,10 +87,7 @@ class _RegisterPageState extends State<RegisterPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: const TextStyle(fontWeight: FontWeight.w500),
-          ),
+          Text(label, style: const TextStyle(fontWeight: FontWeight.w500)),
           const SizedBox(height: 10),
           input,
         ],
@@ -141,26 +95,12 @@ class _RegisterPageState extends State<RegisterPage> {
     );
   }
 
-  Widget _passwordRule(String label, bool passed) {
-    final color = passed ? const Color(0xFF16A34A) : mutedColor;
-
+  Widget _passwordRule(String label) {
     return Padding(
       padding: const EdgeInsets.only(top: 6),
-      child: Row(
-        children: [
-          Icon(
-            passed ? Icons.check : Icons.circle,
-            size: passed ? 13 : 5,
-            color: color,
-          ),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(color: color, fontSize: 11),
-            ),
-          ),
-        ],
+      child: Text(
+        label,
+        style: const TextStyle(color: mutedColor, fontSize: 11),
       ),
     );
   }
@@ -236,8 +176,8 @@ class _RegisterPageState extends State<RegisterPage> {
                             ),
                             validator: (value) =>
                                 value == null || value.trim().isEmpty
-                                    ? 'Nama lengkap wajib diisi.'
-                                    : null,
+                                ? 'Nama lengkap wajib diisi.'
+                                : null,
                           ),
                         ),
                         _field(
@@ -278,8 +218,10 @@ class _RegisterPageState extends State<RegisterPage> {
                               ),
                             ),
                             validator: (value) {
-                              final phone = (value ?? '')
-                                  .replaceFirst(RegExp(r'^0+'), '');
+                              final phone = (value ?? '').replaceFirst(
+                                RegExp(r'^0+'),
+                                '',
+                              );
                               if (!RegExp(r'^8\d{8,11}$').hasMatch(phone)) {
                                 return 'Masukkan nomor seluler Indonesia '
                                     'tanpa +62.';
@@ -297,7 +239,6 @@ class _RegisterPageState extends State<RegisterPage> {
                             enableSuggestions: false,
                             textInputAction: TextInputAction.done,
                             autofillHints: const [AutofillHints.newPassword],
-                            onChanged: (_) => setState(() {}),
                             onFieldSubmitted: (_) => _register(),
                             decoration: _inputDecoration(
                               'Create a strong password',
@@ -317,11 +258,12 @@ class _RegisterPageState extends State<RegisterPage> {
                                 ),
                               ),
                             ),
-                            validator: (_) {
-                              if (!_hasLength ||
-                                  !_hasLowercase ||
-                                  !_hasUppercase ||
-                                  !_hasNumber) {
+                            validator: (value) {
+                              final password = value ?? '';
+                              if (password.length < 10 ||
+                                  !RegExp(r'[a-z]').hasMatch(password) ||
+                                  !RegExp(r'[A-Z]').hasMatch(password) ||
+                                  !RegExp(r'[0-9]').hasMatch(password)) {
                                 return 'Password belum memenuhi ketentuan.';
                               }
                               return null;
@@ -344,16 +286,10 @@ class _RegisterPageState extends State<RegisterPage> {
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
-                              _passwordRule('10+ characters', _hasLength),
-                              _passwordRule(
-                                'At least one lowercase letter',
-                                _hasLowercase,
-                              ),
-                              _passwordRule(
-                                'At least one uppercase letter',
-                                _hasUppercase,
-                              ),
-                              _passwordRule('At least one number', _hasNumber),
+                              _passwordRule('10+ characters'),
+                              _passwordRule('At least one lowercase letter'),
+                              _passwordRule('At least one uppercase letter'),
+                              _passwordRule('At least one number'),
                             ],
                           ),
                         ),
@@ -369,10 +305,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             ),
                             _policyLink('Terms & Conditions,'),
                             _policyLink('Privacy Policy,'),
-                            const Text(
-                              'and',
-                              style: TextStyle(fontSize: 11),
-                            ),
+                            const Text('and', style: TextStyle(fontSize: 11)),
                             _policyLink('Acceptable Use Policy.'),
                           ],
                         ),
@@ -406,8 +339,14 @@ class _RegisterPageState extends State<RegisterPage> {
                           ),
                         ),
                         TextButton(
-                          onPressed: widget.onLogin ??
-                              () => _message('Halaman login belum terhubung.'),
+                          onPressed: () {
+                            if (widget.onLogin != null) {
+                              widget.onLogin!();
+                            } else {
+                              Navigator.of(context)
+                                  .pushReplacementNamed('/login');
+                            }
+                          },
                           child: const Text(
                             'Login here',
                             style: TextStyle(
@@ -430,61 +369,7 @@ class _RegisterPageState extends State<RegisterPage> {
           ),
         ),
       ),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: borderColor)),
-        ),
-        child: NavigationBarTheme(
-          data: NavigationBarThemeData(
-            labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>(
-              (states) => TextStyle(
-                fontSize: 10,
-                fontWeight: states.contains(WidgetState.selected)
-                    ? FontWeight.w700
-                    : FontWeight.w500,
-                color: states.contains(WidgetState.selected)
-                    ? primaryColor
-                    : mutedColor,
-              ),
-            ),
-            iconTheme: WidgetStateProperty.resolveWith<IconThemeData>(
-              (states) => IconThemeData(
-                size: 20,
-                color: states.contains(WidgetState.selected)
-                    ? primaryColor
-                    : mutedColor,
-              ),
-            ),
-          ),
-          child: NavigationBar(
-            height: 68,
-            selectedIndex: 3,
-            backgroundColor: Colors.white,
-            surfaceTintColor: Colors.transparent,
-            indicatorColor: const Color(0xFFEFF6FF),
-            onDestinationSelected: widget.onDestinationSelected ??
-                (_) => _message('Navigasi halaman belum terhubung.'),
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                label: 'Home',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.event_available_outlined),
-                label: 'My Booking',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.build_outlined),
-                label: 'Maintenance',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.person_outline),
-                label: 'Account',
-              ),
-            ],
-          ),
-        ),
-      ),
+      bottomNavigationBar: const EmbimBottomNavBar(activeIndex: 3),
     );
   }
 }

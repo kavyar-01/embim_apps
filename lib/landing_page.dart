@@ -415,6 +415,7 @@ class LandingPage extends StatelessWidget {
             child: FilledButton(
               onPressed: () => Navigator.of(context).pushNamed('/register'),
               style: FilledButton.styleFrom(
+                backgroundColor: kBlue,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -476,6 +477,30 @@ class EmbimBottomNavBar extends StatelessWidget {
     (Icons.person_outline, 'Account'),
   ];
 
+  void _onTap(BuildContext context, int index) {
+    // Jika tap tab yang sudah aktif, tidak perlu navigasi
+    if (index == activeIndex) return;
+
+    switch (index) {
+      case 0:
+        // Home: kembali ke halaman pertama (LandingPage) di semua kondisi
+        Navigator.of(context).popUntil((route) => route.isFirst);
+        break;
+      case 3:
+        // Account: navigasi ke halaman login
+        Navigator.of(context).pushNamed('/login');
+        break;
+      default:
+        // Tab belum tersedia
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Halaman ini belum tersedia.'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
@@ -489,49 +514,52 @@ class EmbimBottomNavBar extends StatelessWidget {
         children: [
           for (final (i, (icon, label)) in _items.indexed)
             Expanded(
-              child: Column(
-                mainAxisSize: .min,
-                children: [
-                  InkWell(
-                    onTap: i == 3
-                        ? () => Navigator.of(context).pushNamed('/login')
-                        : null,
-                    borderRadius: BorderRadius.circular(16),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 4,
+              child: InkWell(
+                onTap: () => _onTap(context, i),
+                borderRadius: BorderRadius.circular(16),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 2,
+                    vertical: 4,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 46,
+                        height: 30,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: i == activeIndex ? kBlueLight : null,
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        child: Icon(
+                          icon,
+                          size: 22,
+                          color: i == activeIndex ? kBlue : kMuted,
+                        ),
                       ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 46,
-                            height: 30,
-                            decoration: BoxDecoration(
-                              color: i == activeIndex ? kBlueLight : null,
-                              borderRadius: BorderRadius.circular(15),
-                            ),
-                            child: Icon(
-                              icon,
-                              size: 22,
-                              color: i == activeIndex ? kBlue : kMuted,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
+                      const SizedBox(height: 4),
+                      SizedBox(
+                        height: 18,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.center,
+                          child: Text(
                             label,
+                            maxLines: 1,
+                            textAlign: TextAlign.center,
                             style: txt(
-                              12,
+                              11.5,
                               weight: .w500,
                               color: i == activeIndex ? kBlue : kBody,
                             ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
         ],
@@ -772,13 +800,22 @@ Widget _vehiclesSection() {
             style: txt(14, color: kBody),
           ),
         ),
-        Text(
-          'View All',
-          style: txt(
-            14,
-            weight: .w700,
-            color: kBlue,
-            decoration: TextDecoration.underline,
+        Builder(
+          builder: (context) => InkWell(
+            onTap: () => Navigator.of(context).pushNamed('/car_catalog'),
+            borderRadius: BorderRadius.circular(4),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+              child: Text(
+                'View All',
+                style: txt(
+                  14,
+                  weight: .w700,
+                  color: kBlue,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
+            ),
           ),
         ),
       ],

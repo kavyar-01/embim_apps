@@ -2,11 +2,13 @@ import 'package:device_preview/device_preview.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'landing_page.dart' show EmbimBottomNavBar;
+
 void main() {
   runApp(
     DevicePreview(
       enabled: kDebugMode,
-      builder: (context) => const EmbimApp(),
+      builder: (context) => const CarDetailMobileApp(),
     ),
   );
 }
@@ -17,8 +19,8 @@ const muted = Color(0xFF6A7282);
 const pageBackground = Color(0xFFF8FAFC);
 const borderColor = Color(0xFFE5E7EB);
 
-class EmbimApp extends StatelessWidget {
-  const EmbimApp({super.key});
+class CarDetailMobileApp extends StatelessWidget {
+  const CarDetailMobileApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -30,15 +32,13 @@ class EmbimApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         fontFamily: 'Inter',
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: primaryBlue,
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: primaryBlue),
         scaffoldBackgroundColor: pageBackground,
         textTheme: ThemeData.light().textTheme.apply(
-              fontFamily: 'Inter',
-              bodyColor: ink,
-              displayColor: ink,
-            ),
+          fontFamily: 'Inter',
+          bodyColor: ink,
+          displayColor: ink,
+        ),
         filledButtonTheme: FilledButtonThemeData(
           style: FilledButton.styleFrom(
             backgroundColor: primaryBlue,
@@ -63,10 +63,7 @@ class EmbimApp extends StatelessWidget {
 // MODEL PEMESANAN
 
 class BookingRequest {
-  const BookingRequest({
-    required this.pickup,
-    required this.returnDate,
-  });
+  const BookingRequest({required this.pickup, required this.returnDate});
 
   final DateTime pickup;
   final DateTime returnDate;
@@ -74,17 +71,9 @@ class BookingRequest {
   static const dailyPrice = 750000;
 
   int get days {
-    final start = DateTime.utc(
-      pickup.year,
-      pickup.month,
-      pickup.day,
-    );
+    final start = DateTime.utc(pickup.year, pickup.month, pickup.day);
 
-    final end = DateTime.utc(
-      returnDate.year,
-      returnDate.month,
-      returnDate.day,
-    );
+    final end = DateTime.utc(returnDate.year, returnDate.month, returnDate.day);
 
     return end.difference(start).inDays;
   }
@@ -96,28 +85,34 @@ class BookingRequest {
 
 String rupiah(int amount) {
   final formatted = amount.toString().replaceAllMapped(
-        RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
-        (match) => '${match[1]}.',
-      );
+    RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+    (match) => '${match[1]}.',
+  );
 
   return 'Rp $formatted';
 }
 
 String displayDate(DateTime date) {
   const months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
 
   return '${date.day} ${months[date.month - 1]} ${date.year}';
 }
 
 DateTime nextCalendarDay(DateTime date) {
-  return DateTime(
-    date.year,
-    date.month,
-    date.day + 1,
-  );
+  return DateTime(date.year, date.month, date.day + 1);
 }
 
 // HALAMAN DETAIL MOBIL
@@ -165,19 +160,32 @@ class _CarDetailPageState extends State<CarDetailPage> {
       return;
     }
 
+    if (route == 'browse') {
+      Navigator.of(context).pop();
+      return;
+    }
+    if (route == 'home') {
+      Navigator.of(context).popUntil((r) => r.isFirst);
+      return;
+    }
+    if (route == 'login') {
+      Navigator.of(context).pushNamed('/login');
+      return;
+    }
+    if (route == 'signup') {
+      Navigator.of(context).pushNamed('/register');
+      return;
+    }
+
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('This destination is not connected yet.'),
-      ),
+      const SnackBar(content: Text('Halaman ini belum tersedia.')),
     );
   }
 
   Future<void> _chooseDate({required bool pickup}) async {
     final now = DateUtils.dateOnly(DateTime.now());
 
-    final first = pickup
-        ? now
-        : nextCalendarDay(_pickup ?? now);
+    final first = pickup ? now : nextCalendarDay(_pickup ?? now);
 
     final maximumReturn = DateTime(now.year + 5, 12, 31);
 
@@ -201,9 +209,7 @@ class _CarDetailPageState extends State<CarDetailPage> {
       initialDate: initial.isAfter(last) ? last : initial,
       firstDate: first,
       lastDate: last,
-      helpText: pickup
-          ? 'Select pickup date'
-          : 'Select return date',
+      helpText: pickup ? 'Select pickup date' : 'Select return date',
     );
 
     if (!mounted || selected == null) return;
@@ -212,8 +218,7 @@ class _CarDetailPageState extends State<CarDetailPage> {
       if (pickup) {
         _pickup = selected;
 
-        if (_returnDate != null &&
-            !_returnDate!.isAfter(selected)) {
+        if (_returnDate != null && !_returnDate!.isAfter(selected)) {
           _returnDate = null;
         }
       } else {
@@ -225,19 +230,14 @@ class _CarDetailPageState extends State<CarDetailPage> {
   Future<void> _continueBooking() async {
     if (!_canBook) return;
 
-    final request = BookingRequest(
-      pickup: _pickup!,
-      returnDate: _returnDate!,
-    );
+    final request = BookingRequest(pickup: _pickup!, returnDate: _returnDate!);
 
     if (!mounted) return;
 
     if (widget.onBooking == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Pemesanan belum terhubung ke layanan backend.',
-          ),
+          content: Text('Pemesanan belum terhubung ke layanan backend.'),
         ),
       );
       return;
@@ -251,17 +251,13 @@ class _CarDetailPageState extends State<CarDetailPage> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Booking request submitted.'),
-        ),
+        const SnackBar(content: Text('Booking request submitted.')),
       );
     } catch (_) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Unable to submit. Please try again.'),
-        ),
+        const SnackBar(content: Text('Unable to submit. Please try again.')),
       );
     } finally {
       if (mounted) {
@@ -273,10 +269,7 @@ class _CarDetailPageState extends State<CarDetailPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      bottomNavigationBar: MobileNavigationBar(
-        selectedIndex: widget.navigationIndex,
-        onNavigate: _navigate,
-      ),
+      bottomNavigationBar: const EmbimBottomNavBar(activeIndex: -1),
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
@@ -296,10 +289,7 @@ class _CarDetailPageState extends State<CarDetailPage> {
                           alignment: Alignment.centerLeft,
                           child: TextButton.icon(
                             onPressed: () => _navigate('browse'),
-                            icon: const Icon(
-                              Icons.arrow_back,
-                              size: 16,
-                            ),
+                            icon: const Icon(Icons.arrow_back, size: 16),
                             label: const Text('Back to Cars'),
                             style: TextButton.styleFrom(
                               foregroundColor: muted,
@@ -312,16 +302,11 @@ class _CarDetailPageState extends State<CarDetailPage> {
                           alignment: Alignment.centerRight,
                           child: OutlinedButton.icon(
                             onPressed: () => _navigate('maintenance'),
-                            icon: const Icon(
-                              Icons.build_outlined,
-                              size: 16,
-                            ),
+                            icon: const Icon(Icons.build_outlined, size: 16),
                             label: const Text('Maintenance Hub'),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: primaryBlue,
-                              side: const BorderSide(
-                                color: Color(0xFFBEDBFF),
-                              ),
+                              side: const BorderSide(color: Color(0xFFBEDBFF)),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(10),
                               ),
@@ -407,36 +392,44 @@ class _CarDetailPageState extends State<CarDetailPage> {
       padding: const EdgeInsets.all(16),
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(
-          bottom: BorderSide(color: borderColor),
-        ),
+        border: Border(bottom: BorderSide(color: borderColor)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Expanded(
-                child: Text(
-                  'EMBIM',
-                  style: TextStyle(
-                    color: primaryBlue,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
+              if (Navigator.of(context).canPop()) ...[
+                IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.arrow_back, color: ink),
+                  tooltip: 'Kembali',
+                ),
+                const SizedBox(width: 4),
+              ],
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => Navigator.of(context).popUntil((r) => r.isFirst),
+                  child: const Text(
+                    'EMBIM',
+                    style: TextStyle(
+                      color: primaryBlue,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ),
               TextButton(
                 onPressed: () => _navigate('login'),
-                child: const Text(
-                  'Login',
-                  style: TextStyle(color: ink),
-                ),
+                child: const Text('Login', style: TextStyle(color: ink)),
               ),
               const SizedBox(width: 8),
               FilledButton(
                 onPressed: () => _navigate('signup'),
                 style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF155DFC),
+                  foregroundColor: Colors.white,
                   minimumSize: const Size(0, 36),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   shape: const StadiumBorder(),
@@ -466,28 +459,15 @@ class _CarDetailPageState extends State<CarDetailPage> {
     );
   }
 
-  Widget _navItem(
-    String label,
-    String route, {
-    bool selected = false,
-  }) {
+  Widget _navItem(String label, String route, {bool selected = false}) {
     return TextButton(
       onPressed: () => _navigate(route),
       style: TextButton.styleFrom(
-        backgroundColor: selected
-            ? const Color(0xFFEFF6FF)
-            : null,
-        foregroundColor: selected
-            ? primaryBlue
-            : const Color(0xFF4A5565),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 8,
-        ),
+        backgroundColor: selected ? const Color(0xFFEFF6FF) : null,
+        foregroundColor: selected ? primaryBlue : const Color(0xFF4A5565),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         minimumSize: const Size(0, 36),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         textStyle: const TextStyle(
           fontFamily: 'Inter',
           fontSize: 14,
@@ -504,9 +484,7 @@ class _CarDetailPageState extends State<CarDetailPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: const Color(0xFFDBEAFE),
-        ),
+        border: Border.all(color: const Color(0xFFDBEAFE)),
         boxShadow: const [
           BoxShadow(
             color: Color(0x20155DFC),
@@ -533,10 +511,7 @@ class _CarDetailPageState extends State<CarDetailPage> {
               children: [
                 TextSpan(
                   text: 'Rp 750.000',
-                  style: TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w900,
-                  ),
+                  style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900),
                 ),
                 TextSpan(
                   text: ' / day',
@@ -558,11 +533,7 @@ class _CarDetailPageState extends State<CarDetailPage> {
             ),
             child: Row(
               children: [
-                const Icon(
-                  Icons.circle,
-                  size: 8,
-                  color: primaryBlue,
-                ),
+                const Icon(Icons.circle, size: 8, color: primaryBlue),
                 const SizedBox(width: 8),
                 const Expanded(
                   child: Text(
@@ -623,18 +594,12 @@ class _CarDetailPageState extends State<CarDetailPage> {
                   const SizedBox(
                     width: 16,
                     height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                    ),
+                    child: CircularProgressIndicator(strokeWidth: 2),
                   ),
                   const SizedBox(width: 8),
                 ],
                 Flexible(
-                  child: Text(
-                    _submitting
-                        ? 'Submitting…'
-                        : 'Continue Booking',
-                  ),
+                  child: Text(_submitting ? 'Submitting…' : 'Continue Booking'),
                 ),
                 const SizedBox(width: 8),
                 const Icon(Icons.arrow_forward, size: 20),
@@ -669,18 +634,12 @@ class _CarDetailPageState extends State<CarDetailPage> {
                 children: [
                   Text(
                     'OTHER VEHICLES',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                    ),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
                   ),
                   SizedBox(height: 4),
                   Text(
                     'Explore more options from our fleet',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: muted,
-                    ),
+                    style: TextStyle(fontSize: 14, color: muted),
                   ),
                 ],
               ),
@@ -741,9 +700,7 @@ class MobileNavigationBar extends StatelessWidget {
       color: Colors.white,
       child: DecoratedBox(
         decoration: const BoxDecoration(
-          border: Border(
-            top: BorderSide(color: borderColor),
-          ),
+          border: Border(top: BorderSide(color: borderColor)),
         ),
         child: SafeArea(
           top: false,
@@ -756,12 +713,7 @@ class MobileNavigationBar extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _item(
-                      0,
-                      'Home',
-                      'home',
-                      Icons.home_outlined,
-                    ),
+                    _item(0, 'Home', 'home', Icons.home_outlined),
                     const SizedBox(width: 4),
                     _item(
                       1,
@@ -777,12 +729,7 @@ class MobileNavigationBar extends StatelessWidget {
                       Icons.build_outlined,
                     ),
                     const SizedBox(width: 4),
-                    _item(
-                      3,
-                      'Account',
-                      'account',
-                      Icons.person_outline,
-                    ),
+                    _item(3, 'Account', 'account', Icons.person_outline),
                   ],
                 ),
               ),
@@ -793,12 +740,7 @@ class MobileNavigationBar extends StatelessWidget {
     );
   }
 
-  Widget _item(
-    int index,
-    String label,
-    String route,
-    IconData icon,
-  ) {
+  Widget _item(int index, String label, String route, IconData icon) {
     final selected = selectedIndex == index;
     final color = selected ? primaryBlue : muted;
 
@@ -813,10 +755,7 @@ class MobileNavigationBar extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             child: Container(
               constraints: const BoxConstraints(minHeight: 64),
-              padding: const EdgeInsets.only(
-                top: 10,
-                bottom: 12,
-              ),
+              padding: const EdgeInsets.only(top: 10, bottom: 12),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -830,11 +769,7 @@ class MobileNavigationBar extends StatelessWidget {
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(999),
                     ),
-                    child: Icon(
-                      icon,
-                      size: 17,
-                      color: color,
-                    ),
+                    child: Icon(icon, size: 17, color: color),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -846,9 +781,7 @@ class MobileNavigationBar extends StatelessWidget {
                       fontSize: 10,
                       height: 1.2,
                       color: color,
-                      fontWeight: selected
-                          ? FontWeight.w700
-                          : FontWeight.w500,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                     ),
                   ),
                 ],
@@ -872,18 +805,14 @@ class _HeroCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const _CarPhoto(
-            image: 'fortuner',
-            year: '2023',
-            height: 220,
-          ),
+          const _CarPhoto(image: 'fortuner', year: '2023', height: 220),
           Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'TOYOTA FORTUNER',
+                  'Toyota Fortuner',
                   style: TextStyle(
                     fontSize: 28,
                     height: 1.28,
@@ -896,10 +825,7 @@ class _HeroCard extends StatelessWidget {
                   runSpacing: 8,
                   children: [
                     _Badge(text: '2023'),
-                    _Badge(
-                      text: 'Automatic',
-                      icon: Icons.settings_outlined,
-                    ),
+                    _Badge(text: 'Automatic', icon: Icons.settings_outlined),
                     _Badge(
                       text: 'Available',
                       icon: Icons.circle,
@@ -989,9 +915,7 @@ class _CarPhoto extends StatelessWidget {
           errorBuilder: (_, error, stackTrace) {
             return SizedBox(
               height: height,
-              child: const Center(
-                child: Icon(Icons.directions_car, size: 64),
-              ),
+              child: const Center(child: Icon(Icons.directions_car, size: 64)),
             );
           },
         ),
@@ -1030,10 +954,7 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 8,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(8),
@@ -1042,11 +963,7 @@ class _Badge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(
-              icon,
-              size: icon == Icons.circle ? 7 : 14,
-              color: foreground,
-            ),
+            Icon(icon, size: icon == Icons.circle ? 7 : 14, color: foreground),
             const SizedBox(width: 6),
           ],
           Text(
@@ -1054,9 +971,7 @@ class _Badge extends StatelessWidget {
             style: TextStyle(
               color: foreground,
               fontSize: 14,
-              fontWeight: bold
-                  ? FontWeight.w900
-                  : FontWeight.w600,
+              fontWeight: bold ? FontWeight.w900 : FontWeight.w600,
             ),
           ),
         ],
@@ -1068,10 +983,7 @@ class _Badge extends StatelessWidget {
 // FITUR SINGKAT MOBIL
 
 class _FeatureTile extends StatelessWidget {
-  const _FeatureTile({
-    required this.icon,
-    required this.label,
-  });
+  const _FeatureTile({required this.icon, required this.label});
 
   final IconData icon;
   final String label;
@@ -1089,11 +1001,7 @@ class _FeatureTile extends StatelessWidget {
           CircleAvatar(
             radius: 22,
             backgroundColor: Colors.white,
-            child: Icon(
-              icon,
-              color: primaryBlue,
-              size: 24,
-            ),
+            child: Icon(icon, color: primaryBlue, size: 24),
           ),
           const SizedBox(height: 12),
           Text(
@@ -1160,14 +1068,10 @@ class _DateField extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        value == null
-                            ? placeholder
-                            : displayDate(value!),
+                        value == null ? placeholder : displayDate(value!),
                         style: TextStyle(
                           fontSize: 14,
-                          color: value == null
-                              ? const Color(0xFF99A1AF)
-                              : ink,
+                          color: value == null ? const Color(0xFF99A1AF) : ink,
                         ),
                       ),
                     ),
@@ -1330,10 +1234,7 @@ class _Highlight extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             value,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-            ),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
           ),
         ],
       ),
@@ -1380,19 +1281,12 @@ class _PolicyNotice extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: color,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.w800, color: color),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   description,
-                  style: TextStyle(
-                    color: color,
-                    fontSize: 14,
-                    height: 1.5,
-                  ),
+                  style: TextStyle(color: color, fontSize: 14, height: 1.5),
                 ),
               ],
             ),
@@ -1475,11 +1369,7 @@ class _RequirementLine extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Icon(
-          Icons.check_circle_outline,
-          size: 16,
-          color: primaryBlue,
-        ),
+        const Icon(Icons.check_circle_outline, size: 16, color: primaryBlue),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
@@ -1525,11 +1415,7 @@ class _VehicleCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _CarPhoto(
-                image: image,
-                year: year,
-                height: 160,
-              ),
+              _CarPhoto(image: image, year: year, height: 160),
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -1553,10 +1439,7 @@ class _VehicleCard extends StatelessWidget {
                         const SizedBox(width: 8),
                         Text(
                           transmission,
-                          style: const TextStyle(
-                            color: muted,
-                            fontSize: 14,
-                          ),
+                          style: const TextStyle(color: muted, fontSize: 14),
                         ),
                       ],
                     ),
@@ -1574,10 +1457,7 @@ class _VehicleCard extends StatelessWidget {
                           ),
                           const TextSpan(
                             text: ' / day',
-                            style: TextStyle(
-                              color: muted,
-                              fontSize: 14,
-                            ),
+                            style: TextStyle(color: muted, fontSize: 14),
                           ),
                         ],
                       ),

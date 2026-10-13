@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 
 import 'register_page.dart' show RegisterPage;
 import 'landing_page.dart' show EmbimBottomNavBar, LandingPage;
+import 'car_catalog.dart' show CarCatalogPage;
+import 'detail_car.dart' show CarDetailPage;
 
 void main() {
   runApp(
@@ -34,119 +36,17 @@ class EmbimApp extends StatelessWidget {
         fontFamily: 'Inter',
       ),
       routes: {
+        '/': (context) => const LandingPage(),
         '/login': (context) => const Scaffold(
-              body: SafeArea(child: LoginPage()),
-              bottomNavigationBar: EmbimBottomNavBar(activeIndex: 3),
-            ),
+          body: SafeArea(child: LoginPage()),
+          bottomNavigationBar: EmbimBottomNavBar(activeIndex: 3),
+        ),
         '/register': (context) =>
             RegisterPage(onLogin: () => Navigator.of(context).pop()),
+        '/car_catalog': (context) => const CarCatalogPage(),
+        '/detail_car': (context) => const CarDetailPage(),
       },
-      home: const LandingPage(),
-    );
-  }
-}
-
-class MobileScreen extends StatefulWidget {
-  const MobileScreen({super.key});
-
-  @override
-  State<MobileScreen> createState() => _MobileScreenState();
-}
-
-class _MobileScreenState extends State<MobileScreen> {
-  int _selectedIndex = 0;
-  bool _showLogin = false;
-
-  static const _pageNames = ['Home', 'My Booking', 'Maintenance', 'Account'];
-
-  void _selectPage(int index) {
-    setState(() {
-      _selectedIndex = index;
-      _showLogin = index == 3;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: _showLogin
-            ? const LoginPage()
-            : Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _pageNames[_selectedIndex],
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                    const SizedBox(height: 12),
-                    const Text('Konten halaman belum tersedia.'),
-                    const SizedBox(height: 16),
-                    TextButton(
-                      onPressed: () => setState(() => _showLogin = true),
-                      child: const Text('Kembali ke Login'),
-                    ),
-                  ],
-                ),
-              ),
-      ),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: borderColor)),
-        ),
-        child: NavigationBarTheme(
-          data: NavigationBarThemeData(
-            labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>(
-              (states) => TextStyle(
-                fontSize: 10,
-                fontFamily: 'Inter',
-                fontWeight: states.contains(WidgetState.selected)
-                    ? FontWeight.w700
-                    : FontWeight.w500,
-                color: states.contains(WidgetState.selected)
-                    ? primaryColor
-                    : const Color(0xFF6A7282),
-              ),
-            ),
-            iconTheme: WidgetStateProperty.resolveWith<IconThemeData>(
-              (states) => IconThemeData(
-                size: 20,
-                color: states.contains(WidgetState.selected)
-                    ? primaryColor
-                    : mutedColor,
-              ),
-            ),
-          ),
-          child: NavigationBar(
-            height: 68,
-            backgroundColor: Colors.white,
-            surfaceTintColor: Colors.transparent,
-            indicatorColor: const Color(0xFFEFF6FF),
-            selectedIndex: _selectedIndex,
-            onDestinationSelected: _selectPage,
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                label: 'Home',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.event_available_outlined),
-                label: 'My Booking',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.build_outlined),
-                label: 'Maintenance',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.person_outline),
-                label: 'Account',
-              ),
-            ],
-          ),
-        ),
-      ),
+      initialRoute: '/',
     );
   }
 }
@@ -180,8 +80,6 @@ class _LoginPageState extends State<LoginPage> {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
 
-    // Hubungkan email dan password ke layanan autentikasi Anda.
-    // Jangan mencetak atau menyimpan password ke log.
     _showMessage('Form valid. Layanan autentikasi belum terhubung.');
   }
 
@@ -390,7 +288,7 @@ class _LoginPageState extends State<LoginPage> {
                         'Forgot Password?',
                         style: TextStyle(
                           color: Color.fromRGBO(21, 93, 252, 1),
-                          fontWeight: .w600,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),

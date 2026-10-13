@@ -1,3 +1,5 @@
+import 'package:embim_apps/car_catalog.dart';
+import 'package:embim_apps/detail_car.dart';
 import 'package:embim_apps/landing_page.dart';
 import 'package:embim_apps/main.dart' show EmbimApp;
 import 'package:flutter/material.dart';
@@ -10,7 +12,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(const EmbimApp());
 
     expect(find.text('EMBIM'), findsWidgets);
     expect(find.text('Featured Vehicles'), findsOneWidget);
@@ -42,4 +44,62 @@ void main() {
 
     expect(find.text('Create New Account!'), findsOneWidget);
   });
+
+  testWidgets('View All navigates to Car Catalog page', (tester) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const EmbimApp());
+    await tester.pumpAndSettle();
+
+    final viewAllFinder = find.text('View All');
+    await tester.scrollUntilVisible(
+      viewAllFinder,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(viewAllFinder);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Car Catalog'), findsOneWidget);
+    expect(find.byType(CarCatalogPage), findsOneWidget);
+  });
+
+  testWidgets('Tapping top car in Car Catalog navigates to Car Detail page', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const EmbimApp());
+    await tester.pumpAndSettle();
+
+    final viewAllFinder = find.text('View All');
+    await tester.scrollUntilVisible(
+      viewAllFinder,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(viewAllFinder);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CarCatalogPage), findsOneWidget);
+
+    final viewDetailsFinder = find.text('View Details').first;
+    await tester.scrollUntilVisible(
+      viewDetailsFinder,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(viewDetailsFinder);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CarDetailPage), findsOneWidget);
+    expect(find.text('Back to Cars'), findsOneWidget);
+  });
 }
+
