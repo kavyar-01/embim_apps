@@ -450,6 +450,7 @@ class LandingPage extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
+            
             _heroSection(),
             _whyChooseUsSection(),
             _vehiclesSection(),
@@ -611,6 +612,7 @@ BoxDecoration _card({
             ),
           ]
         : null,
+        
   );
 }
 
