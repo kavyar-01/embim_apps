@@ -6,6 +6,8 @@ import 'register_page.dart' show RegisterPage;
 import 'landing_page.dart' show EmbimBottomNavBar, LandingPage;
 import 'car_catalog.dart' show CarCatalogPage;
 import 'detail_car.dart' show CarDetailPage;
+import 'payment_proof.dart' show PaymentProofPage;
+import 'payment_proof2.dart' show PaymentProofPage2;
 
 void main() {
   runApp(
@@ -45,6 +47,8 @@ class EmbimApp extends StatelessWidget {
             RegisterPage(onLogin: () => Navigator.of(context).pop()),
         '/car_catalog': (context) => const CarCatalogPage(),
         '/detail_car': (context) => const CarDetailPage(),
+        '/payment_proof': (context) => const PaymentProofPage(),
+        '/payment_proof2': (context) => const PaymentProofPage2(),
       },
       initialRoute: '/',
     );
