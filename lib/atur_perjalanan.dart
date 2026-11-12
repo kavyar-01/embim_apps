@@ -14,9 +14,7 @@ class TravelApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         scaffoldBackgroundColor: const Color(0xFFF7F9FB),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF195CFF),
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF195CFF)),
         fontFamily: 'Roboto',
       ),
       home: const AturPerjalananPage(),
@@ -28,8 +26,7 @@ class AturPerjalananPage extends StatefulWidget {
   const AturPerjalananPage({super.key});
 
   @override
-  State<AturPerjalananPage> createState() =>
-      _AturPerjalananPageState();
+  State<AturPerjalananPage> createState() => _AturPerjalananPageState();
 }
 
 class _AturPerjalananPageState extends State<AturPerjalananPage> {
@@ -64,10 +61,7 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
                       height: 54,
                       child: FilledButton.icon(
                         onPressed: () {},
-                        icon: const Icon(
-                          Icons.search_rounded,
-                          size: 20,
-                        ),
+                        icon: const Icon(Icons.search_rounded, size: 20),
                         label: const Text(
                           'Konfirmasi Destinasi',
                           style: TextStyle(
@@ -96,19 +90,21 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
 
   Widget _buildHeader() {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 8,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(
-          bottom: BorderSide(color: Color(0xFFE9EDF2)),
-        ),
+        border: Border(bottom: BorderSide(color: Color(0xFFE9EDF2))),
       ),
       child: Row(
         children: [
-          _headerButton(Icons.arrow_back_rounded),
+          _headerButton(
+            Icons.arrow_back_rounded,
+            onTap: () {
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              }
+            },
+          ),
           const SizedBox(width: 12),
           const Expanded(
             child: Column(
@@ -125,10 +121,7 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
                 SizedBox(height: 2),
                 Text(
                   'EMBIM • Rental antarkota',
-                  style: TextStyle(
-                    color: muted,
-                    fontSize: 11,
-                  ),
+                  style: TextStyle(color: muted, fontSize: 11),
                 ),
               ],
             ),
@@ -139,7 +132,7 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
     );
   }
 
-  Widget _headerButton(IconData icon) {
+  Widget _headerButton(IconData icon, {VoidCallback? onTap}) {
     return Container(
       width: 40,
       height: 40,
@@ -149,7 +142,7 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
         border: Border.all(color: const Color(0xFFE5E9EF)),
       ),
       child: IconButton(
-        onPressed: () {},
+        onPressed: onTap ?? () {},
         padding: EdgeInsets.zero,
         icon: Icon(icon, size: 20, color: muted),
       ),
@@ -164,20 +157,14 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFFEDF5FF),
-            Color(0xFFDDEBFF),
-          ],
+          colors: [Color(0xFFEDF5FF), Color(0xFFDDEBFF)],
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 9,
-              vertical: 5,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
@@ -185,11 +172,7 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
             child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.near_me_outlined,
-                  size: 12,
-                  color: primary,
-                ),
+                Icon(Icons.near_me_outlined, size: 12, color: primary),
                 SizedBox(width: 5),
                 Text(
                   'PERJALANAN LUAR KOTA',
@@ -217,11 +200,7 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
           const Text(
             'Cocokkan pelat kendaraan dengan area, tanggal, '
             'dan jam perjalananmu.',
-            style: TextStyle(
-              color: muted,
-              fontSize: 12,
-              height: 1.4,
-            ),
+            style: TextStyle(color: muted, fontSize: 12, height: 1.4),
           ),
         ],
       ),
@@ -262,10 +241,7 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
     String? subtitle,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 15,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       child: Row(
         children: [
           _iconBox(icon),
@@ -294,21 +270,14 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: const TextStyle(
-                      color: muted,
-                      fontSize: 10,
-                    ),
+                    style: const TextStyle(color: muted, fontSize: 10),
                   ),
                 ],
               ],
             ),
           ),
           const SizedBox(width: 8),
-          const Icon(
-            Icons.chevron_right_rounded,
-            color: muted,
-            size: 20,
-          ),
+          const Icon(Icons.chevron_right_rounded, color: muted, size: 20),
         ],
       ),
     );
@@ -317,21 +286,14 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
   Widget _divider() {
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: 16),
-      child: Divider(
-        height: 1,
-        thickness: 1,
-        color: Color(0xFFF0F2F5),
-      ),
+      child: Divider(height: 1, thickness: 1, color: Color(0xFFF0F2F5)),
     );
   }
 
   Widget _buildGanjilGenap() {
     return _whiteCard(
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 13,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         child: Row(
           children: [
             _iconBox(Icons.filter_center_focus_rounded),
@@ -352,11 +314,7 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
                   Text(
                     'Tampilkan mobil yang paling cocok '
                     'untuk jadwal ini.',
-                    style: TextStyle(
-                      color: muted,
-                      fontSize: 11,
-                      height: 1.35,
-                    ),
+                    style: TextStyle(color: muted, fontSize: 11, height: 1.35),
                   ),
                 ],
               ),
@@ -371,8 +329,9 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
               activeThumbColor: Colors.white,
               inactiveTrackColor: const Color(0xFFE2E7EF),
               inactiveThumbColor: Colors.white,
-              trackOutlineColor:
-                  const WidgetStatePropertyAll(Colors.transparent),
+              trackOutlineColor: const WidgetStatePropertyAll(
+                Colors.transparent,
+              ),
               materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
           ],
@@ -383,10 +342,7 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
 
   Widget _buildNotice() {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 10,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: const Color(0xFFFFF4DF),
         borderRadius: BorderRadius.circular(12),
@@ -394,11 +350,7 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
       ),
       child: const Row(
         children: [
-          Icon(
-            Icons.info_outline_rounded,
-            size: 16,
-            color: Color(0xFFDC751B),
-          ),
+          Icon(Icons.info_outline_rounded, size: 16, color: Color(0xFFDC751B)),
           SizedBox(width: 8),
           Expanded(
             child: Text(

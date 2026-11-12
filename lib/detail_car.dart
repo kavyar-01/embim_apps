@@ -2,6 +2,7 @@ import 'package:device_preview/device_preview.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'atur_perjalanan.dart' show AturPerjalananPage;
 import 'landing_page.dart' show EmbimBottomNavBar;
 
 void main() {
@@ -145,14 +146,7 @@ class CarDetailPage extends StatefulWidget {
 class _CarDetailPageState extends State<CarDetailPage> {
   DateTime? _pickup;
   DateTime? _returnDate;
-  bool _submitting = false;
 
-  bool get _canBook {
-    return _pickup != null &&
-        _returnDate != null &&
-        _returnDate!.isAfter(_pickup!) &&
-        !_submitting;
-  }
 
   void _navigate(String route) {
     if (widget.onNavigate != null) {
@@ -227,43 +221,10 @@ class _CarDetailPageState extends State<CarDetailPage> {
     });
   }
 
-  Future<void> _continueBooking() async {
-    if (!_canBook) return;
-
-    final request = BookingRequest(pickup: _pickup!, returnDate: _returnDate!);
-
-    if (!mounted) return;
-
-    if (widget.onBooking == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Pemesanan belum terhubung ke layanan backend.'),
-        ),
-      );
-      return;
-    }
-
-    setState(() => _submitting = true);
-
-    try {
-      await widget.onBooking!(request);
-
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Booking request submitted.')),
-      );
-    } catch (_) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Unable to submit. Please try again.')),
-      );
-    } finally {
-      if (mounted) {
-        setState(() => _submitting = false);
-      }
-    }
+  void _continueBooking() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (context) => const AturPerjalananPage()),
+    );
   }
 
   @override
@@ -581,28 +542,18 @@ class _CarDetailPageState extends State<CarDetailPage> {
           ),
           const SizedBox(height: 24),
           FilledButton(
-            onPressed: _canBook ? _continueBooking : null,
+            onPressed: _continueBooking,
             style: FilledButton.styleFrom(
-              disabledBackgroundColor: const Color(0xFFE5E7EB),
-              disabledForegroundColor: const Color(0xFF99A1AF),
+              backgroundColor: const Color(0xFF195CFF),
+              foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 16),
             ),
-            child: Row(
+            child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                if (_submitting) ...[
-                  const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                Flexible(
-                  child: Text(_submitting ? 'Submitting…' : 'Continue Booking'),
-                ),
-                const SizedBox(width: 8),
-                const Icon(Icons.arrow_forward, size: 20),
+                Flexible(child: Text('Continue Booking')),
+                SizedBox(width: 8),
+                Icon(Icons.arrow_forward, size: 20),
               ],
             ),
           ),
