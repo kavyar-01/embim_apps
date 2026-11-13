@@ -1,5 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+
+import 'my_bookings_page.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -453,7 +455,7 @@ class LandingPage extends StatelessWidget {
             _whyChooseUsSection(),
             _vehiclesSection(),
             _requirementsSection(),
-            _bookingFlowSection(),
+            _bookingFlowSection(context),
             _testimonialsSection(),
             _newsletterSection(),
             _footerSection(),
@@ -485,6 +487,13 @@ class EmbimBottomNavBar extends StatelessWidget {
       case 0:
         // Home: kembali ke halaman pertama (LandingPage) di semua kondisi
         Navigator.of(context).popUntil((route) => route.isFirst);
+        break;
+      case 1:
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (context) => const MyBookingsPage(),
+          ),
+        );
         break;
       case 3:
         // Account: navigasi ke halaman login
@@ -953,7 +962,7 @@ Widget _requirementsSection() {
 }
 
 // ===== Booking Flow =====
-Widget _bookingFlowSection() {
+Widget _bookingFlowSection(BuildContext context) {
   return _section(gradient: true, [
     ..._header(
       'Booking Flow EMBIM',
@@ -992,8 +1001,9 @@ Widget _bookingFlowSection() {
     // Tombol Start Booking
     Center(
       child: FilledButton(
-        onPressed: () {},
+        onPressed: () => Navigator.of(context).pushNamed('/car_catalog'),
         style: FilledButton.styleFrom(
+          backgroundColor: kBlue,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),

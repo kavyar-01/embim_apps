@@ -527,20 +527,6 @@ class _CarDetailPageState extends State<CarDetailPage> {
             ),
           ),
           const SizedBox(height: 20),
-          _DateField(
-            label: 'Pickup Date',
-            placeholder: 'Select pickup date',
-            value: _pickup,
-            onTap: () => _chooseDate(pickup: true),
-          ),
-          const SizedBox(height: 20),
-          _DateField(
-            label: 'Return Date',
-            placeholder: 'Select return date',
-            value: _returnDate,
-            onTap: () => _chooseDate(pickup: false),
-          ),
-          const SizedBox(height: 24),
           FilledButton(
             onPressed: _continueBooking,
             style: FilledButton.styleFrom(

@@ -77,7 +77,7 @@ class _BookingConfirmationPageState
                 width: 32,
                 height: 32,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const CircleAvatar(
+                errorBuilder: (_, _, _) => const CircleAvatar(
                   radius: 16,
                   backgroundColor: Color(0xFFE5E7EB),
                   child: Icon(
@@ -200,7 +200,7 @@ class _BookingConfirmationPageState
               width: 96,
               height: 72,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
+              errorBuilder: (_, _, _) => Container(
                 width: 96,
                 height: 72,
                 color: const Color(0xFFF1F5F9),
@@ -405,7 +405,7 @@ class _BookingConfirmationPageState
               height: 166,
               width: double.infinity,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
+              errorBuilder: (_, _, _) => Container(
                 height: 166,
                 decoration: BoxDecoration(
                   color: fieldBackground,

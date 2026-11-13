@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'landing_page.dart' show EmbimBottomNavBar;
+import 'my_bookings_page.dart';
 
 // WARNA DAN GAYA
 
@@ -456,7 +457,13 @@ class PaymentProofPage2 extends StatelessWidget {
       width: double.infinity,
       height: 52,
       child: FilledButton(
-        onPressed: () {},
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (context) => const MyBookingsPage(),
+            ),
+          );
+        },
         style: FilledButton.styleFrom(
           backgroundColor: primaryBlue,
           foregroundColor: Colors.white,

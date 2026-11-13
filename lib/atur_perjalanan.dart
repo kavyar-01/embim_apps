@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'detail_kecocokan_page.dart';
+
 void main() {
   runApp(const TravelApp());
 }
@@ -60,7 +62,14 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
                     SizedBox(
                       height: 54,
                       child: FilledButton.icon(
-                        onPressed: () {},
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (context) =>
+                                  const DetailKecocokanPage(),
+                            ),
+                          );
+                        },
                         icon: const Icon(Icons.search_rounded, size: 20),
                         label: const Text(
                           'Konfirmasi Destinasi',

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'review_pemesanan_page.dart';
+
 class DetailKecocokanPage extends StatelessWidget {
   const DetailKecocokanPage({super.key});
 
@@ -313,7 +315,13 @@ class DetailKecocokanPage extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
-              onPressed: () {},
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (context) => const ReviewPemesananPage(),
+                  ),
+                );
+              },
               child: const Text(
                 'Pilih Avanza ini',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'payment_proof.dart';
+
 class ReviewPemesananPage extends StatefulWidget {
   const ReviewPemesananPage({super.key});
 
@@ -408,7 +410,11 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  onPressed: () {},
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (context) => const PaymentProofPage(),
+                    ),
+                  ),
                   icon: const Icon(Icons.arrow_forward, size: 20),
                   label: const Text(
                     'Lanjut ke pembayaran',
