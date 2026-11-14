@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'payment_proof.dart';
+
 void main() {
   runApp(const BookingApp());
 }
@@ -14,9 +16,7 @@ class BookingApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         scaffoldBackgroundColor: const Color(0xFFF8FAFC),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2563EB),
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2563EB)),
         fontFamily: 'Roboto',
       ),
       home: const BookingConfirmationPage(),
@@ -32,8 +32,7 @@ class BookingConfirmationPage extends StatefulWidget {
       _BookingConfirmationPageState();
 }
 
-class _BookingConfirmationPageState
-    extends State<BookingConfirmationPage> {
+class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
   static const blue = Color(0xFF2563EB);
   static const dark = Color(0xFF111827);
   static const muted = Color(0xFF9CA3AF);
@@ -52,12 +51,8 @@ class _BookingConfirmationPageState
         scrolledUnderElevation: 0,
         leadingWidth: 48,
         leading: IconButton(
-          onPressed: () {},
-          icon: const Icon(
-            Icons.arrow_back_rounded,
-            size: 21,
-            color: dark,
-          ),
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: const Icon(Icons.arrow_back_rounded, size: 21, color: dark),
         ),
         titleSpacing: 0,
         title: const Text(
@@ -77,15 +72,16 @@ class _BookingConfirmationPageState
                 width: 32,
                 height: 32,
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const CircleAvatar(
-                  radius: 16,
-                  backgroundColor: Color(0xFFE5E7EB),
-                  child: Icon(
-                    Icons.person,
-                    color: Color(0xFF64748B),
-                    size: 23,
-                  ),
-                ),
+                errorBuilder: (context, error, stackTrace) =>
+                    const CircleAvatar(
+                      radius: 16,
+                      backgroundColor: Color(0xFFE5E7EB),
+                      child: Icon(
+                        Icons.person,
+                        color: Color(0xFF64748B),
+                        size: 23,
+                      ),
+                    ),
               ),
             ),
           ),
@@ -112,13 +108,8 @@ class _BookingConfirmationPageState
                   ),
                   SizedBox(height: 4),
                   Text(
-                    'Complete the following data to finish '
-                    'your vehicle reservation',
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.55,
-                      color: muted,
-                    ),
+                    'Lanjutkan pembayaran untuk menyelesaikan booking anda ',
+                    style: TextStyle(fontSize: 13, height: 1.55, color: muted),
                   ),
                 ],
               ),
@@ -149,19 +140,13 @@ class _BookingConfirmationPageState
           backgroundColor: blue,
           foregroundColor: Colors.white,
           shape: const CircleBorder(),
-          child: const Icon(
-            Icons.chat_bubble_outline_rounded,
-            size: 22,
-          ),
+          child: const Icon(Icons.chat_bubble_outline_rounded, size: 22),
         ),
       ),
     );
   }
 
-  Widget _card({
-    required String title,
-    required Widget child,
-  }) {
+  Widget _card({required String title, required Widget child}) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -196,11 +181,11 @@ class _BookingConfirmationPageState
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: Image.asset(
-              'assets/images/hyundai_ioniq5.jpg',
+              'assets/images/cars/ioniq5.jpg',
               width: 96,
               height: 72,
               fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => Container(
+              errorBuilder: (context, error, stackTrace) => Container(
                 width: 96,
                 height: 72,
                 color: const Color(0xFFF1F5F9),
@@ -228,10 +213,7 @@ class _BookingConfirmationPageState
                 SizedBox(height: 6),
                 Text(
                   '2025 · Automatic · Electric',
-                  style: TextStyle(
-                    color: muted,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: muted, fontSize: 12),
                 ),
                 SizedBox(height: 8),
                 Text.rich(
@@ -247,10 +229,7 @@ class _BookingConfirmationPageState
                       ),
                       TextSpan(
                         text: ' / day',
-                        style: TextStyle(
-                          color: muted,
-                          fontSize: 11,
-                        ),
+                        style: TextStyle(color: muted, fontSize: 11),
                       ),
                     ],
                   ),
@@ -269,15 +248,9 @@ class _BookingConfirmationPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _dateField(
-            label: 'Pickup Date',
-            value: '08 October 2026',
-          ),
+          _dateField(label: 'Pickup Date', value: '08 October 2026'),
           const SizedBox(height: 16),
-          _dateField(
-            label: 'Return Date',
-            value: '10 October 2026',
-          ),
+          _dateField(label: 'Return Date', value: '10 October 2026'),
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(14),
@@ -290,10 +263,7 @@ class _BookingConfirmationPageState
               children: [
                 Text(
                   'Rental Duration',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Color(0xFF475569),
-                  ),
+                  style: TextStyle(fontSize: 14, color: Color(0xFF475569)),
                 ),
                 Text(
                   '2 days',
@@ -311,20 +281,14 @@ class _BookingConfirmationPageState
     );
   }
 
-  Widget _dateField({
-    required String label,
-    required String value,
-  }) {
+  Widget _dateField({required String label, required String value}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _fieldLabel(label),
         const SizedBox(height: 8),
         Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 13,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
           decoration: BoxDecoration(
             color: fieldBackground,
             borderRadius: BorderRadius.circular(8),
@@ -338,13 +302,7 @@ class _BookingConfirmationPageState
                 color: Color(0xFF64748B),
               ),
               const SizedBox(width: 10),
-              Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: dark,
-                ),
-              ),
+              Text(value, style: const TextStyle(fontSize: 14, color: dark)),
             ],
           ),
         ),
@@ -388,9 +346,9 @@ class _BookingConfirmationPageState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text(
-            "Upload a selfie photo holding your ID Card / "
-            "Driver's License. Ensure your face and the text "
-            "on the document are clearly visible.",
+            "Upload foto selfie sambil memegang kartu identitas (KTP/SIM) "
+            "Pastikan tulisan kartu identitas dan muka "
+            "terlihat jelas.",
             style: TextStyle(
               color: Color(0xFF6B7280),
               fontSize: 13,
@@ -405,7 +363,7 @@ class _BookingConfirmationPageState
               height: 166,
               width: double.infinity,
               fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => Container(
+              errorBuilder: (context, error, stackTrace) => Container(
                 height: 166,
                 decoration: BoxDecoration(
                   color: fieldBackground,
@@ -415,11 +373,7 @@ class _BookingConfirmationPageState
                 child: const Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      Icons.add_a_photo_outlined,
-                      color: blue,
-                      size: 30,
-                    ),
+                    Icon(Icons.add_a_photo_outlined, color: blue, size: 30),
                     SizedBox(height: 12),
                     Text(
                       'Click to upload photo',
@@ -432,10 +386,7 @@ class _BookingConfirmationPageState
                     SizedBox(height: 6),
                     Text(
                       'JPG, PNG, WebP · Max 5 MB',
-                      style: TextStyle(
-                        color: muted,
-                        fontSize: 11,
-                      ),
+                      style: TextStyle(color: muted, fontSize: 11),
                     ),
                   ],
                 ),
@@ -446,21 +397,13 @@ class _BookingConfirmationPageState
           const Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                Icons.lock_outline_rounded,
-                size: 13,
-                color: muted,
-              ),
+              Icon(Icons.lock_outline_rounded, size: 13, color: muted),
               SizedBox(width: 6),
               Expanded(
                 child: Text(
                   'Your identity data is only used '
                   'for verification purposes.',
-                  style: TextStyle(
-                    color: muted,
-                    fontSize: 11,
-                    height: 1.45,
-                  ),
+                  style: TextStyle(color: muted, fontSize: 11, height: 1.45),
                 ),
               ),
             ],
@@ -471,21 +414,6 @@ class _BookingConfirmationPageState
   }
 
   Widget _paymentCard() {
-    const wallets = [
-      ('GoPay', Color(0xFF00AED6)),
-      ('OVO', Color(0xFF6125DE)),
-      ('DANA', Color(0xFF118EEA)),
-      ('Shopeepay', Color(0xFFEE4D2D)),
-    ];
-
-    const banks = [
-      ('BCA', Color(0xFF07549C)),
-      ('Mandiri', Color(0xFF003D79)),
-      ('BNI', Color(0xFFF15A24)),
-      ('BRI', Color(0xFF00529C)),
-      ('Seabank', Color(0xFFED6B24)),
-    ];
-
     return _card(
       title: 'Payment Method',
       child: Column(
@@ -495,54 +423,92 @@ class _BookingConfirmationPageState
           const SizedBox(height: 10),
           Row(
             children: [
-              for (int i = 0; i < wallets.length; i++) ...[
-                if (i > 0) const SizedBox(width: 8),
-                Expanded(
-                  child: _paymentOption(
-                    wallets[i].$1,
-                    wallets[i].$2,
-                    wallet: true,
-                  ),
+              Expanded(
+                child: _paymentOption(
+                  'GoPay',
+                  'assets/images/payment_method/gopay.jpg',
                 ),
-              ],
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _paymentOption(
+                  'OVO',
+                  'assets/images/payment_method/ovo.jpg',
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _paymentOption(
+                  'DANA',
+                  'assets/images/payment_method/dana.jpg',
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _paymentOption(
+                  'Shopeepay',
+                  'assets/images/payment_method/shopee-pay.jpg',
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 20),
           _fieldLabel('Bank Transfer'),
           const SizedBox(height: 10),
-          for (int i = 0; i < banks.length; i += 2) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: _paymentOption(
-                    banks[i].$1,
-                    banks[i].$2,
-                  ),
+          Row(
+            children: [
+              Expanded(
+                child: _paymentOption(
+                  'BCA',
+                  'assets/images/payment_method/bca.png',
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: i + 1 < banks.length
-                      ? _paymentOption(
-                          banks[i + 1].$1,
-                          banks[i + 1].$2,
-                        )
-                      : const SizedBox(),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _paymentOption(
+                  'Mandiri',
+                  'assets/images/payment_method/mandiri.png',
                 ),
-              ],
-            ),
-            if (i + 2 < banks.length)
-              const SizedBox(height: 10),
-          ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _paymentOption(
+                  'BNI',
+                  'assets/images/payment_method/bni.png',
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _paymentOption(
+                  'BRI',
+                  'assets/images/payment_method/bri.png',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _paymentOption(
+                  'Seabank',
+                  'assets/images/payment_method/seabank.png',
+                ),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(child: SizedBox()),
+            ],
+          ),
         ],
       ),
     );
   }
 
-  Widget _paymentOption(
-    String name,
-    Color color, {
-    bool wallet = false,
-  }) {
+  Widget _paymentOption(String name, String imagePath) {
     final selected = selectedPayment == name;
 
     return InkWell(
@@ -551,15 +517,10 @@ class _BookingConfirmationPageState
       },
       borderRadius: BorderRadius.circular(8),
       child: Container(
-        height: wallet ? 80 : 64,
-        padding: const EdgeInsets.symmetric(
-          horizontal: 4,
-          vertical: 10,
-        ),
+        height: 84,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
         decoration: BoxDecoration(
-          color: selected
-              ? const Color(0xFFEFF6FF)
-              : Colors.white,
+          color: selected ? const Color(0xFFEFF6FF) : Colors.white,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: selected ? blue : border,
@@ -569,40 +530,17 @@ class _BookingConfirmationPageState
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (wallet)
-              Container(
-                width: 25,
-                height: 25,
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: const Icon(
-                  Icons.account_balance_wallet_rounded,
-                  size: 16,
-                  color: Colors.white,
-                ),
-              )
-            else
-              Text(
-                name == 'Mandiri' ? 'mandiri' : name,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  fontStyle: name == 'BCA'
-                      ? FontStyle.italic
-                      : FontStyle.normal,
-                ),
-              ),
-            const SizedBox(height: 6),
+            SizedBox(
+              height: 38,
+              width: double.infinity,
+              child: Image.asset(imagePath, fit: BoxFit.contain),
+            ),
+            const SizedBox(height: 4),
             Text(
               name,
               maxLines: 1,
-              style: const TextStyle(
-                fontSize: 10,
-                color: Color(0xFF4B5563),
-              ),
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12, color: Color(0xFF4B5563)),
             ),
           ],
         ),
@@ -654,20 +592,13 @@ class _BookingConfirmationPageState
     );
   }
 
-  Widget _summaryRow(
-    String label,
-    String value, {
-    Color valueColor = dark,
-  }) {
+  Widget _summaryRow(String label, String value, {Color valueColor = dark}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: Color(0xFF6B7280),
-            fontSize: 14,
-          ),
+          style: const TextStyle(color: Color(0xFF6B7280), fontSize: 14),
         ),
         Text(
           value,
@@ -712,8 +643,8 @@ class _BookingConfirmationPageState
           ),
           SizedBox(height: 8),
           Text(
-            '• Booking status becomes Confirmed after '
-            'payment proof is uploaded',
+            'Status Booking akan dikonfirmasi setelah '
+            'bukti pembayaran diberikan',
             style: TextStyle(
               color: Color(0xFFD97706),
               fontSize: 12,
@@ -722,7 +653,7 @@ class _BookingConfirmationPageState
           ),
           SizedBox(height: 6),
           Text(
-            '• Payment instructions are sent to your email',
+            'Intruksi pembayaran akan di kirim melalui email',
             style: TextStyle(
               color: Color(0xFFD97706),
               fontSize: 12,
@@ -751,7 +682,13 @@ class _BookingConfirmationPageState
               SizedBox(
                 height: 48,
                 child: FilledButton(
-                  onPressed: () {},
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (context) => const PaymentProofPage(),
+                    ),
+                  );
+                },
                   style: FilledButton.styleFrom(
                     backgroundColor: blue,
                     foregroundColor: Colors.white,
@@ -761,10 +698,7 @@ class _BookingConfirmationPageState
                   ),
                   child: const Text(
                     'Confirm Booking',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -772,13 +706,10 @@ class _BookingConfirmationPageState
               SizedBox(
                 height: 46,
                 child: TextButton(
-                  onPressed: () {},
+                  onPressed: () => Navigator.of(context).maybePop(),
                   child: const Text(
                     'Cancel',
-                    style: TextStyle(
-                      color: Color(0xFF6B7280),
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: Color(0xFF6B7280), fontSize: 14),
                   ),
                 ),
               ),

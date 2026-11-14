@@ -65,6 +65,7 @@ flutter:
     - assets/whatsapp_icon.png
     - assets/images/
     - assets/images/cars/
+    - assets/images/payment_method/
 
   fonts:
     - family: Inter

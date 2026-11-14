@@ -48,7 +48,6 @@ class _RegisterPageState extends State<RegisterPage> {
     final localPhone = _phone.text.replaceFirst(RegExp(r'^0+'), '');
     final internationalPhone = '+62$localPhone';
 
-
     _message(
       internationalPhone.isNotEmpty
           ? 'Form valid. Layanan pendaftaran belum terhubung.'
@@ -158,9 +157,10 @@ class _RegisterPageState extends State<RegisterPage> {
                           'Create New Account!',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: textColor,
-                            fontSize: 23,
-                            fontWeight: FontWeight.w700,
+                            decoration: TextDecoration.underline,
+                            color: Color.fromRGBO(21, 93, 252, 1),
+                            decorationColor: Color.fromRGBO(21, 93, 252, 1),
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 28),
@@ -351,6 +351,9 @@ class _RegisterPageState extends State<RegisterPage> {
                             'Login here',
                             style: TextStyle(
                               decoration: TextDecoration.underline,
+                              color: Color.fromRGBO(21, 93, 252, 1),
+                              decorationColor: Color.fromRGBO(21, 93, 252, 1),
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),

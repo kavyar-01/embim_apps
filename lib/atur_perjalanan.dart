@@ -70,7 +70,6 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
                             ),
                           );
                         },
-                        icon: const Icon(Icons.search_rounded, size: 20),
                         label: const Text(
                           'Konfirmasi Destinasi',
                           style: TextStyle(
@@ -320,11 +319,6 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
                     ),
                   ),
                   SizedBox(height: 4),
-                  Text(
-                    'Tampilkan mobil yang paling cocok '
-                    'untuk jadwal ini.',
-                    style: TextStyle(color: muted, fontSize: 11, height: 1.35),
-                  ),
                 ],
               ),
             ),

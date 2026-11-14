@@ -437,7 +437,7 @@ class LandingPage extends StatelessWidget {
         ],
       ),
       // Tombol chat
-      floatingActionButtonLocation: .centerFloat,
+      floatingActionButtonLocation: .endFloat,
       floatingActionButton: FloatingActionButton(
         onPressed: () {},
         backgroundColor: kBlue,

@@ -46,7 +46,7 @@ class PaymentProofPage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _breadcrumb(),
+                        _breadcrumb(context),
                         const SizedBox(height: 20),
                         _stepper(),
                         const SizedBox(height: 20),
@@ -126,14 +126,14 @@ class PaymentProofPage extends StatelessWidget {
 
   // BREADCRUMB
 
-  Widget _breadcrumb() {
+  Widget _breadcrumb(BuildContext context) {
     return Row(
       children: [
-        Text(
-          'Booking Confirmation',
-          style: TextStyle(
-            fontSize: 13,
-            color: muted,
+        InkWell(
+          onTap: () => Navigator.of(context).maybePop(),
+          child: const Text(
+            'Booking Confirmation',
+            style: TextStyle(fontSize: 13, color: muted),
           ),
         ),
         const SizedBox(width: 6),

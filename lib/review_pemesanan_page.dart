@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'payment_proof.dart';
+import 'mobile_booking_confir.dart';
 
 class ReviewPemesananPage extends StatefulWidget {
   const ReviewPemesananPage({super.key});
@@ -412,7 +412,7 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                   ),
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (context) => const PaymentProofPage(),
+                      builder: (context) => const BookingConfirmationPage(),
                     ),
                   ),
                   icon: const Icon(Icons.arrow_forward, size: 20),
