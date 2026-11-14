@@ -283,7 +283,7 @@ class PaymentProofPage extends StatelessWidget {
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Image.asset(
-                  'assets/images/cars/ioniq5.jpg',
+                  'assets/images/fortuner.png',
                   fit: BoxFit.cover,
                   errorBuilder: (_, error, stackTrace) {
                     return const Center(
@@ -298,7 +298,7 @@ class PaymentProofPage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Hyundai Ioniq 5',
+                      'Toyota Fortuner',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -329,7 +329,7 @@ class PaymentProofPage extends StatelessWidget {
           const SizedBox(height: 10),
           _orderDetailRow(
             'Rental Period',
-            '08 Oct 2026 – 10 Oct 2026',
+            '13 Mei 2026 – 10 Oct 2026',
           ),
           const SizedBox(height: 10),
           _orderDetailRow(
@@ -353,7 +353,7 @@ class PaymentProofPage extends StatelessWidget {
                 ),
               ),
               Text(
-                rupiah(1900000),
+                rupiah(2250000),
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -457,7 +457,7 @@ class PaymentProofPage extends StatelessWidget {
                 const SizedBox(height: 10),
                 _paymentDetailRow('Account Name', 'PT EMBIM Indonesia'),
                 const SizedBox(height: 10),
-                _paymentDetailRow('Amount', rupiah(1900000)),
+                _paymentDetailRow('Amount', rupiah(2550000)),
               ],
             ),
           ),

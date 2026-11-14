@@ -143,7 +143,7 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
                           child: Image.asset(
-                            'assets/images/cars/avanza.jpg',
+                            'assets/images/fortuner.png',
                             width: 84,
                             height: 64,
                             fit: BoxFit.cover,
@@ -155,7 +155,7 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Text(
-                                'Toyota Avanza',
+                                'Toyota Fortuner',
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700,

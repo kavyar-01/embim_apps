@@ -363,11 +363,11 @@ class PaymentProofPage2 extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 // Detail booking
-                _detailRow('Pickup Date', '08 October 2026'),
+                _detailRow('Pickup Date', '13 Mei 2026'),
                 const SizedBox(height: 10),
-                _detailRow('Return Date', '10 October 2026'),
+                _detailRow('Return Date', '15 Mei 2026'),
                 const SizedBox(height: 10),
-                _detailRow('Duration', '2 days'),
+                _detailRow('Duration', '3 days'),
                 const SizedBox(height: 10),
                 _detailRow('Payment Method', 'DANA'),
               ],
@@ -388,7 +388,7 @@ class PaymentProofPage2 extends StatelessWidget {
                 ),
               ),
               Text(
-                rupiah(1900000),
+                rupiah(2550000),
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,

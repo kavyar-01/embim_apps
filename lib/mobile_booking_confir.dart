@@ -181,7 +181,7 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: Image.asset(
-              'assets/images/cars/ioniq5.jpg',
+              'assets/images/fortuner.png',
               width: 96,
               height: 72,
               fit: BoxFit.cover,
@@ -203,7 +203,7 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Hyundai Ioniq 5',
+                  'Toyota Fortuner',
                   style: TextStyle(
                     color: dark,
                     fontSize: 15,
@@ -248,9 +248,9 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _dateField(label: 'Pickup Date', value: '08 October 2026'),
+          _dateField(label: 'Pickup Date', value: '13 Mei 2026'),
           const SizedBox(height: 16),
-          _dateField(label: 'Return Date', value: '10 October 2026'),
+          _dateField(label: 'Return Date', value: '15 Mei 2026'),
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(14),
@@ -266,7 +266,7 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
                   style: TextStyle(fontSize: 14, color: Color(0xFF475569)),
                 ),
                 Text(
-                  '2 days',
+                  '3 days',
                   style: TextStyle(
                     fontSize: 14,
                     color: blue,
@@ -553,7 +553,7 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
       title: 'Order Summary',
       child: Column(
         children: [
-          _summaryRow('Price per day', 'Rp 950.000'),
+          _summaryRow('Price per day', 'Rp 2.550.000'),
           const SizedBox(height: 14),
           _summaryRow('Duration', '2 days'),
           const SizedBox(height: 14),
@@ -578,7 +578,7 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
                 ),
               ),
               Text(
-                'Rp 1.900.000',
+                'Rp 2.550.000',
                 style: TextStyle(
                   fontSize: 20,
                   color: blue,

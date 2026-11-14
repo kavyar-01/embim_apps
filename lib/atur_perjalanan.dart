@@ -229,7 +229,7 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
           _detailRow(
             icon: Icons.calendar_month_outlined,
             label: 'Tanggal sewa',
-            value: '12 Mei — 15 Mei 2026',
+            value: '13 Mei — 15 Mei 2026',
           ),
           _divider(),
           _detailRow(
