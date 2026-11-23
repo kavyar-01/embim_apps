@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'landing_page.dart' show EmbimBottomNavBar;
-import 'my_bookings_page.dart';
 
 // WARNA DAN GAYA
 
@@ -70,7 +69,7 @@ class PaymentProofPage2 extends StatelessWidget {
         ),
       ),
       // Tombol chat floating
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton( 
         onPressed: () {},
         backgroundColor: primaryBlue,
         child: const Icon(
@@ -363,11 +362,11 @@ class PaymentProofPage2 extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 // Detail booking
-                _detailRow('Pickup Date', '13 Mei 2026'),
+                _detailRow('Pickup Date', '08 October 2026'),
                 const SizedBox(height: 10),
-                _detailRow('Return Date', '15 Mei 2026'),
+                _detailRow('Return Date', '10 October 2026'),
                 const SizedBox(height: 10),
-                _detailRow('Duration', '3 days'),
+                _detailRow('Duration', '2 days'),
                 const SizedBox(height: 10),
                 _detailRow('Payment Method', 'DANA'),
               ],
@@ -388,7 +387,7 @@ class PaymentProofPage2 extends StatelessWidget {
                 ),
               ),
               Text(
-                rupiah(2550000),
+                rupiah(1900000),
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
@@ -457,13 +456,7 @@ class PaymentProofPage2 extends StatelessWidget {
       width: double.infinity,
       height: 52,
       child: FilledButton(
-        onPressed: () {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (context) => const MyBookingsPage(),
-            ),
-          );
-        },
+        onPressed: () {},
         style: FilledButton.styleFrom(
           backgroundColor: primaryBlue,
           foregroundColor: Colors.white,

@@ -384,7 +384,7 @@ class DetailKecocokanPage extends StatelessWidget {
             child: Icon(
               sesuai ? Icons.check : Icons.warning_amber_rounded,
               size: 18,
-              color: warna,
+              color: warna, 
             ),
           ),
           const SizedBox(width: 12),

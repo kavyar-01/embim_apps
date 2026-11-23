@@ -96,6 +96,7 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                   _kartu(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                     child: Row(
+                      
                       children: [
                         Container(
                           width: 40,
@@ -143,7 +144,7 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
                           child: Image.asset(
-                            'assets/images/fortuner.png',
+                            'assets/images/cars/avanza.jpg',
                             width: 84,
                             height: 64,
                             fit: BoxFit.cover,
@@ -155,7 +156,7 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Text(
-                                'Toyota Fortuner',
+                                'Toyota Avanza',
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700,
