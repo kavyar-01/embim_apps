@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'review_pemesanan_page.dart';
+import 'responsive.dart';
 
 class DetailKecocokanPage extends StatelessWidget {
   const DetailKecocokanPage({super.key});
@@ -9,8 +10,8 @@ class DetailKecocokanPage extends StatelessWidget {
   static const _teks = Color(0xFF101828);
   static const _abu = Color(0xFF6A7282);
   static const _garis = Color(0xFFE5E7EB);
-  static const _hijau = Color(0xFF059669);
-  static const _merah = Color(0xFFDC2626);
+  static const _hijau = Color(0xFF047857);
+  static const _merah = Color(0xFFB91C1C);
 
   @override
   Widget build(BuildContext context) {
@@ -26,50 +27,54 @@ class DetailKecocokanPage extends StatelessWidget {
                 color: Colors.white,
                 border: Border(bottom: BorderSide(color: _garis)),
               ),
-              child: Row(
-                children: [
-                  InkWell(
-                    onTap: () => Navigator.maybePop(context),
-                    borderRadius: BorderRadius.circular(12),
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        border: Border.all(color: _garis),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(
-                        Icons.arrow_back,
-                        color: _teks,
-                        size: 20,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Detail ganjil–genap',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
+              child: KontenTengah(
+                child: Row(
+                  children: [
+                    InkWell(
+                      onTap: () => Navigator.maybePop(context),
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          border: Border.all(color: _garis),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.arrow_back,
                           color: _teks,
+                          size: 20,
                         ),
                       ),
-                      SizedBox(height: 2),
-                      Text(
-                        'Cek sebelum memilih kendaraan',
-                        style: TextStyle(fontSize: 12, color: _abu),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Detail ganjil–genap',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: _teks,
+                            ),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            'Cek sebelum memilih kendaraan',
+                            style: TextStyle(fontSize: 12, color: _abu),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: Responsif.paddingTengah(context),
                 children: [
                   _kartu(
                     padding: const EdgeInsets.all(12),
@@ -85,30 +90,33 @@ class DetailKecocokanPage extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 14),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Toyota Fortuner',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                                color: _teks,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                _chip('B 1735 KZT', _biru, Colors.white),
-                                const SizedBox(width: 6),
-                                _chip(
-                                  'Pelat Ganjil',
-                                  const Color(0xFFDBEAFE),
-                                  _biru,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Toyota Fortuner',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                  color: _teks,
                                 ),
-                              ],
-                            ),
-                          ],
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: [
+                                  _chip('B 1735 KZT', _biru, Colors.white),
+                                  _chip(
+                                    'Pelat Ganjil',
+                                    const Color(0xFFDBEAFE),
+                                    const Color(0xFF1447E6),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -215,7 +223,11 @@ class DetailKecocokanPage extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            _chip('07.00–10.00', const Color(0xFFF1F5F9), _abu),
+                            _chip(
+                              '07.00–10.00',
+                              const Color(0xFFF1F5F9),
+                              const Color(0xFF4A5565),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 8),
@@ -302,29 +314,32 @@ class DetailKecocokanPage extends StatelessWidget {
         ),
       ),
       bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: SizedBox(
-            height: 56,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _biru,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (context) => const ReviewPemesananPage(),
+        child: KontenTengah(
+          maxWidth: 712,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: SizedBox(
+              height: 56,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: _biru,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                );
-              },
-              child: const Text(
-                'Pilih Mobil ini',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (context) => const ReviewPemesananPage(),
+                    ),
+                  );
+                },
+                child: const Text(
+                  'Pilih Mobil Ini',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
               ),
             ),
           ),
@@ -384,7 +399,7 @@ class DetailKecocokanPage extends StatelessWidget {
             child: Icon(
               sesuai ? Icons.check : Icons.warning_amber_rounded,
               size: 18,
-              color: warna, 
+              color: warna,
             ),
           ),
           const SizedBox(width: 12),

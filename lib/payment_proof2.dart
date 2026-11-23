@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'landing_page.dart' show EmbimBottomNavBar;
+import 'responsive.dart';
 
 // WARNA DAN GAYA
 
@@ -9,7 +10,7 @@ const ink = Color(0xFF101828);
 const muted = Color(0xFF6A7282);
 const pageBackground = Color(0xFFF8FAFC);
 const borderColor = Color(0xFFE5E7EB);
-const greenSuccess = Color(0xFF22C55E);
+const greenSuccess = Color(0xFF15803D);
 
 // FORMAT RUPIAH
 
@@ -35,47 +36,41 @@ class PaymentProofPage2 extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _header(context),
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _breadcrumb(),
-                        const SizedBox(height: 20),
-                        _stepper(),
-                        const SizedBox(height: 20),
-                        _successCard(),
-                        const SizedBox(height: 24),
-                        _downloadReceiptButton(context),
-                        const SizedBox(height: 12),
-                        _viewMyBookingsButton(context),
-                        const SizedBox(height: 12),
-                        _backToHomeButton(context),
-                        const SizedBox(height: 24),
-                      ],
-                    ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _header(context),
+              KontenTengah(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _breadcrumb(),
+                      const SizedBox(height: 20),
+                      _stepper(),
+                      const SizedBox(height: 20),
+                      _successCard(),
+                      const SizedBox(height: 24),
+                      _downloadReceiptButton(context),
+                      const SizedBox(height: 12),
+                      _viewMyBookingsButton(context),
+                      const SizedBox(height: 12),
+                      _backToHomeButton(context),
+                      const SizedBox(height: 24),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),
       // Tombol chat floating
-      floatingActionButton: FloatingActionButton( 
+      floatingActionButton: FloatingActionButton(
         onPressed: () {},
         backgroundColor: primaryBlue,
-        child: const Icon(
-          Icons.chat_bubble_outline,
-          color: Colors.white,
-        ),
+        child: const Icon(Icons.chat_bubble_outline, color: Colors.white),
       ),
     );
   }
@@ -89,47 +84,42 @@ class PaymentProofPage2 extends StatelessWidget {
         color: Colors.white,
         border: Border(bottom: BorderSide(color: borderColor)),
       ),
-      child: Row(
-        children: [
-          const Expanded(
-            child: Text(
-              'EMBIM',
-              style: TextStyle(
-                color: primaryBlue,
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
+      child: KontenTengah(
+        maxWidth: 648,
+        child: Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'EMBIM',
+                style: TextStyle(
+                  color: primaryBlue,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
-          ),
-          Row(
-            children: [
-              const CircleAvatar(
-                radius: 16,
-                backgroundColor: Color(0xFF1F2937),
-                child: Icon(
-                  Icons.person,
-                  color: Colors.white,
-                  size: 18,
+            Row(
+              children: [
+                const CircleAvatar(
+                  radius: 16,
+                  backgroundColor: Color(0xFF1F2937),
+                  child: Icon(Icons.person, color: Colors.white, size: 18),
                 ),
-              ),
-              const SizedBox(width: 8),
-              const Text(
-                'Algifari',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: ink,
+                const SizedBox(width: 8),
+                const Text(
+                  'Algifari',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: ink,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              const Icon(
-                Icons.keyboard_arrow_down,
-                size: 20,
-                color: muted,
-              ),
-            ],
-          ),
-        ],
+                const SizedBox(width: 4),
+                const Icon(Icons.keyboard_arrow_down, size: 20, color: muted),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -137,24 +127,18 @@ class PaymentProofPage2 extends StatelessWidget {
   // BREADCRUMB
 
   Widget _breadcrumb() {
-    return Row(
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(
-          'Booking Confirmation',
-          style: TextStyle(
-            fontSize: 13,
-            color: muted,
-          ),
+          'Konfirmasi Pemesanan',
+          style: TextStyle(fontSize: 13, color: muted),
         ),
         const SizedBox(width: 6),
-        const Icon(
-          Icons.chevron_right,
-          size: 16,
-          color: muted,
-        ),
+        const Icon(Icons.chevron_right, size: 16, color: muted),
         const SizedBox(width: 6),
         const Text(
-          'Upload Payment Proof',
+          'Unggah Bukti Pembayaran',
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
@@ -174,14 +158,10 @@ class PaymentProofPage2 extends StatelessWidget {
       child: Row(
         children: [
           // Step 1 - Booking Created (selesai)
-          const Icon(
-            Icons.check_circle,
-            color: greenSuccess,
-            size: 22,
-          ),
+          const Icon(Icons.check_circle, color: greenSuccess, size: 22),
           const SizedBox(width: 6),
           const Text(
-            'Booking Created',
+            'Pesanan Dibuat',
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -191,14 +171,10 @@ class PaymentProofPage2 extends StatelessWidget {
           const SizedBox(width: 12),
 
           // Step 2 - Upload Proof (selesai)
-          const Icon(
-            Icons.check_circle,
-            color: greenSuccess,
-            size: 22,
-          ),
+          const Icon(Icons.check_circle, color: greenSuccess, size: 22),
           const SizedBox(width: 6),
           const Text(
-            'Upload Proof',
+            'Unggah Bukti',
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -208,14 +184,10 @@ class PaymentProofPage2 extends StatelessWidget {
           const SizedBox(width: 12),
 
           // Step 3 - Completed (selesai)
-          const Icon(
-            Icons.check_circle,
-            color: greenSuccess,
-            size: 22,
-          ),
+          const Icon(Icons.check_circle, color: greenSuccess, size: 22),
           const SizedBox(width: 6),
           const Text(
-            'Completed',
+            'Selesai',
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -255,15 +227,11 @@ class PaymentProofPage2 extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            child: const Icon(
-              Icons.check,
-              color: greenSuccess,
-              size: 32,
-            ),
+            child: const Icon(Icons.check, color: greenSuccess, size: 32),
           ),
           const SizedBox(height: 16),
           const Text(
-            'Payment successful!',
+            'Pembayaran berhasil!',
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w800,
@@ -272,22 +240,16 @@ class PaymentProofPage2 extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           const Text(
-            'Vehicle is ready to be picked up!',
-            style: TextStyle(
-              fontSize: 14,
-              color: ink,
-            ),
+            'Kendaraan siap diambil!',
+            style: TextStyle(fontSize: 14, color: ink),
           ),
           const SizedBox(height: 4),
           const Text.rich(
             TextSpan(
               children: [
                 TextSpan(
-                  text: 'Booking Number: ',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: muted,
-                  ),
+                  text: 'Nomor Pemesanan: ',
+                  style: TextStyle(fontSize: 14, color: muted),
                 ),
                 TextSpan(
                   text: '#0026',
@@ -349,10 +311,7 @@ class PaymentProofPage2 extends StatelessWidget {
                           SizedBox(height: 2),
                           Text(
                             '2025',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: muted,
-                            ),
+                            style: TextStyle(fontSize: 13, color: muted),
                           ),
                         ],
                       ),
@@ -362,13 +321,13 @@ class PaymentProofPage2 extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 // Detail booking
-                _detailRow('Pickup Date', '08 October 2026'),
+                _detailRow('Tanggal Pengambilan', '08 Oktober 2026'),
                 const SizedBox(height: 10),
-                _detailRow('Return Date', '10 October 2026'),
+                _detailRow('Tanggal Pengembalian', '10 Oktober 2026'),
                 const SizedBox(height: 10),
-                _detailRow('Duration', '2 days'),
+                _detailRow('Durasi', '2 hari'),
                 const SizedBox(height: 10),
-                _detailRow('Payment Method', 'DANA'),
+                _detailRow('Metode Pembayaran', 'DANA'),
               ],
             ),
           ),
@@ -379,7 +338,7 @@ class PaymentProofPage2 extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text(
-                'Total Payment',
+                'Total Pembayaran',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -405,13 +364,7 @@ class PaymentProofPage2 extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 13,
-            color: muted,
-          ),
-        ),
+        Text(label, style: const TextStyle(fontSize: 13, color: muted)),
         Text(
           value,
           style: const TextStyle(
@@ -444,7 +397,7 @@ class PaymentProofPage2 extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
-        child: const Text('Download Receipt'),
+        child: const Text('Unduh Struk'),
       ),
     );
   }
@@ -469,7 +422,7 @@ class PaymentProofPage2 extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
-        child: const Text('View My Bookings'),
+        child: const Text('Lihat Pesanan Saya'),
       ),
     );
   }
@@ -496,7 +449,7 @@ class PaymentProofPage2 extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
-        child: const Text('Back to Home'),
+        child: const Text('Kembali ke Beranda'),
       ),
     );
   }

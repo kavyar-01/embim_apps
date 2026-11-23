@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'detail_kecocokan_page.dart';
+import 'responsive.dart';
 
 void main() {
   runApp(const TravelApp());
@@ -34,7 +35,7 @@ class AturPerjalananPage extends StatefulWidget {
 class _AturPerjalananPageState extends State<AturPerjalananPage> {
   static const primary = Color(0xFF195CFF);
   static const dark = Color(0xFF172033);
-  static const muted = Color(0xFF7B8495);
+  static const muted = Color(0xFF5F6B7D);
 
   bool sesuaiGanjilGenap = true;
 
@@ -47,7 +48,7 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
             _buildHeader(),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+                padding: Responsif.paddingTengah(context, maxWidth: 640),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -65,8 +66,7 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
                         onPressed: () {
                           Navigator.of(context).push(
                             MaterialPageRoute<void>(
-                              builder: (context) =>
-                                  const DetailKecocokanPage(),
+                              builder: (context) => const DetailKecocokanPage(),
                             ),
                           );
                         },
@@ -103,39 +103,42 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
         color: Colors.white,
         border: Border(bottom: BorderSide(color: Color(0xFFE9EDF2))),
       ),
-      child: Row(
-        children: [
-          _headerButton(
-            Icons.arrow_back_rounded,
-            onTap: () {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              }
-            },
-          ),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Destinasi',
-                  style: TextStyle(
-                    color: dark,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                SizedBox(height: 2),
-                Text(
-                  'EMBIM • Rental antarkota',
-                  style: TextStyle(color: muted, fontSize: 11),
-                ),
-              ],
+      child: KontenTengah(
+        maxWidth: 640,
+        child: Row(
+          children: [
+            _headerButton(
+              Icons.arrow_back_rounded,
+              onTap: () {
+                if (Navigator.of(context).canPop()) {
+                  Navigator.of(context).pop();
+                }
+              },
             ),
-          ),
-          _headerButton(Icons.notifications_none_rounded),
-        ],
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Destinasi',
+                    style: TextStyle(
+                      color: dark,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  SizedBox(height: 2),
+                  Text(
+                    'EMBIM • Sewa antarkota',
+                    style: TextStyle(color: muted, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            _headerButton(Icons.notifications_none_rounded),
+          ],
+        ),
       ),
     );
   }
@@ -186,7 +189,7 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
                   'PERJALANAN LUAR KOTA',
                   style: TextStyle(
                     color: primary,
-                    fontSize: 9,
+                    fontSize: 11,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -198,7 +201,7 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
             'Ke Jakarta tanpa tebak aturan jalan',
             style: TextStyle(
               color: dark,
-              fontSize: 21,
+              fontSize: 22,
               height: 1.15,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.4,
@@ -208,7 +211,7 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
           const Text(
             'Cocokkan pelat kendaraan dengan area, tanggal, '
             'dan jam perjalananmu.',
-            style: TextStyle(color: muted, fontSize: 12, height: 1.4),
+            style: TextStyle(color: muted, fontSize: 13, height: 1.45),
           ),
         ],
       ),
@@ -262,7 +265,7 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
                   label,
                   style: const TextStyle(
                     color: Color(0xFF596579),
-                    fontSize: 10,
+                    fontSize: 12,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -278,7 +281,7 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: const TextStyle(color: muted, fontSize: 10),
+                    style: const TextStyle(color: muted, fontSize: 12),
                   ),
                 ],
               ],
@@ -353,15 +356,15 @@ class _AturPerjalananPageState extends State<AturPerjalananPage> {
       ),
       child: const Row(
         children: [
-          Icon(Icons.info_outline_rounded, size: 16, color: Color(0xFFDC751B)),
+          Icon(Icons.info_outline_rounded, size: 16, color: Color(0xFFB45309)),
           SizedBox(width: 8),
           Expanded(
             child: Text(
               'Aturan dapat berubah sesuai area aktif, '
               'tanggal, dan waktu.',
               style: TextStyle(
-                color: Color(0xFFCF701E),
-                fontSize: 10,
+                color: Color(0xFF9A4A0B),
+                fontSize: 12,
                 height: 1.4,
               ),
             ),

@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'landing_page.dart' show EmbimBottomNavBar;
+import 'responsive.dart';
 
 const primaryColor = Color(0xFF155DFC);
 const backgroundColor = Color(0xFFF7F9FB);
 const borderColor = Color(0xFFE5E7EB);
 const textColor = Color(0xFF182234);
-const mutedColor = Color(0xFF99A1AF);
+const mutedColor = Color(0xFF6A7282);
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key, this.onLogin});
@@ -99,7 +100,7 @@ class _RegisterPageState extends State<RegisterPage> {
       padding: const EdgeInsets.only(top: 6),
       child: Text(
         label,
-        style: const TextStyle(color: mutedColor, fontSize: 11),
+        style: const TextStyle(color: mutedColor, fontSize: 12, height: 1.4),
       ),
     );
   }
@@ -109,7 +110,7 @@ class _RegisterPageState extends State<RegisterPage> {
       onTap: () => _message('$label belum terhubung.'),
       child: Text(
         label,
-        style: const TextStyle(color: primaryColor, fontSize: 11),
+        style: const TextStyle(color: primaryColor, fontSize: 12),
       ),
     );
   }
@@ -121,254 +122,256 @@ class _RegisterPageState extends State<RegisterPage> {
         child: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsets.fromLTRB(16, 24, 16, 20),
-          child: Column(
-            children: [
-              const Text(
-                'EMBIM',
-                style: TextStyle(
-                  color: primaryColor,
-                  fontSize: 30,
-                  fontWeight: FontWeight.w800,
+          child: KontenTengah(
+            maxWidth: 480,
+            child: Column(
+              children: [
+                const Text(
+                  'EMBIM',
+                  style: TextStyle(
+                    color: primaryColor,
+                    fontSize: 30,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 28),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: borderColor),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x0D000000),
-                      offset: Offset(0, 2),
-                      blurRadius: 2,
-                    ),
-                  ],
-                ),
-                child: AutofillGroup(
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const Text(
-                          'Create New Account!',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            decoration: TextDecoration.underline,
-                            color: Color.fromRGBO(21, 93, 252, 1),
-                            decorationColor: Color.fromRGBO(21, 93, 252, 1),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 28),
-                        _field(
-                          'Full Name',
-                          TextFormField(
-                            controller: _name,
-                            textCapitalization: TextCapitalization.words,
-                            textInputAction: TextInputAction.next,
-                            autofillHints: const [AutofillHints.name],
-                            decoration: _inputDecoration(
-                              'Enter your full name',
+                const SizedBox(height: 28),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: borderColor),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x0D000000),
+                        offset: Offset(0, 2),
+                        blurRadius: 2,
+                      ),
+                    ],
+                  ),
+                  child: AutofillGroup(
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Text(
+                            'Buat Akun Baru',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: textColor,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
                             ),
-                            validator: (value) =>
-                                value == null || value.trim().isEmpty
-                                ? 'Nama lengkap wajib diisi.'
-                                : null,
                           ),
-                        ),
-                        _field(
-                          'Email Address',
-                          TextFormField(
-                            controller: _email,
-                            keyboardType: TextInputType.emailAddress,
-                            textInputAction: TextInputAction.next,
-                            autofillHints: const [AutofillHints.email],
-                            decoration: _inputDecoration('example@email.com'),
-                            validator: (value) {
-                              final email = value?.trim() ?? '';
-                              if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                                  .hasMatch(email)) {
-                                return 'Masukkan email yang valid.';
-                              }
-                              return null;
-                            },
-                          ),
-                        ),
-                        _field(
-                          'Phone Number',
-                          TextFormField(
-                            controller: _phone,
-                            keyboardType: TextInputType.phone,
-                            textInputAction: TextInputAction.next,
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                            ],
-                            decoration: _inputDecoration(
-                              '8123456789',
-                              prefixIcon: const Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 17,
-                                ),
-                                child: Text('+62'),
+                          const SizedBox(height: 28),
+                          _field(
+                            'Nama Lengkap',
+                            TextFormField(
+                              controller: _name,
+                              textCapitalization: TextCapitalization.words,
+                              textInputAction: TextInputAction.next,
+                              autofillHints: const [AutofillHints.name],
+                              decoration: _inputDecoration(
+                                'Masukkan nama lengkap',
                               ),
+                              validator: (value) =>
+                                  value == null || value.trim().isEmpty
+                                  ? 'Nama lengkap wajib diisi.'
+                                  : null,
                             ),
-                            validator: (value) {
-                              final phone = (value ?? '').replaceFirst(
-                                RegExp(r'^0+'),
-                                '',
-                              );
-                              if (!RegExp(r'^8\d{8,11}$').hasMatch(phone)) {
-                                return 'Masukkan nomor seluler Indonesia '
-                                    'tanpa +62.';
-                              }
-                              return null;
-                            },
                           ),
-                        ),
-                        _field(
-                          'Password',
-                          TextFormField(
-                            controller: _password,
-                            obscureText: _hidePassword,
-                            autocorrect: false,
-                            enableSuggestions: false,
-                            textInputAction: TextInputAction.done,
-                            autofillHints: const [AutofillHints.newPassword],
-                            onFieldSubmitted: (_) => _register(),
-                            decoration: _inputDecoration(
-                              'Create a strong password',
-                              suffixIcon: IconButton(
-                                tooltip: _hidePassword
-                                    ? 'Tampilkan password'
-                                    : 'Sembunyikan password',
-                                onPressed: () => setState(
-                                  () => _hidePassword = !_hidePassword,
-                                ),
-                                icon: Icon(
-                                  _hidePassword
-                                      ? Icons.visibility_outlined
-                                      : Icons.visibility_off_outlined,
-                                  color: mutedColor,
-                                  size: 20,
+                          _field(
+                            'Alamat Email',
+                            TextFormField(
+                              controller: _email,
+                              keyboardType: TextInputType.emailAddress,
+                              textInputAction: TextInputAction.next,
+                              autofillHints: const [AutofillHints.email],
+                              decoration: _inputDecoration('contoh@email.com'),
+                              validator: (value) {
+                                final email = value?.trim() ?? '';
+                                if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                                    .hasMatch(email)) {
+                                  return 'Masukkan email yang valid.';
+                                }
+                                return null;
+                              },
+                            ),
+                          ),
+                          _field(
+                            'Nomor Telepon',
+                            TextFormField(
+                              controller: _phone,
+                              keyboardType: TextInputType.phone,
+                              textInputAction: TextInputAction.next,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                              ],
+                              decoration: _inputDecoration(
+                                '8123456789',
+                                prefixIcon: const Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 17,
+                                  ),
+                                  child: Text('+62'),
                                 ),
                               ),
+                              validator: (value) {
+                                final phone = (value ?? '').replaceFirst(
+                                  RegExp(r'^0+'),
+                                  '',
+                                );
+                                if (!RegExp(r'^8\d{8,11}$').hasMatch(phone)) {
+                                  return 'Masukkan nomor seluler Indonesia '
+                                      'tanpa +62.';
+                                }
+                                return null;
+                              },
                             ),
-                            validator: (value) {
-                              final password = value ?? '';
-                              if (password.length < 10 ||
-                                  !RegExp(r'[a-z]').hasMatch(password) ||
-                                  !RegExp(r'[A-Z]').hasMatch(password) ||
-                                  !RegExp(r'[0-9]').hasMatch(password)) {
-                                return 'Password belum memenuhi ketentuan.';
-                              }
-                              return null;
-                            },
                           ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: backgroundColor,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Password must contain:',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w500,
+                          _field(
+                            'Kata Sandi',
+                            TextFormField(
+                              controller: _password,
+                              obscureText: _hidePassword,
+                              autocorrect: false,
+                              enableSuggestions: false,
+                              textInputAction: TextInputAction.done,
+                              autofillHints: const [AutofillHints.newPassword],
+                              onFieldSubmitted: (_) => _register(),
+                              decoration: _inputDecoration(
+                                'Buat kata sandi yang kuat',
+                                suffixIcon: IconButton(
+                                  tooltip: _hidePassword
+                                      ? 'Tampilkan kata sandi'
+                                      : 'Sembunyikan kata sandi',
+                                  onPressed: () => setState(
+                                    () => _hidePassword = !_hidePassword,
+                                  ),
+                                  icon: Icon(
+                                    _hidePassword
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                    color: mutedColor,
+                                    size: 20,
+                                  ),
                                 ),
                               ),
-                              _passwordRule('10+ characters'),
-                              _passwordRule('At least one lowercase letter'),
-                              _passwordRule('At least one uppercase letter'),
-                              _passwordRule('At least one number'),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 30),
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 3,
-                          runSpacing: 3,
-                          children: [
-                            const Text(
-                              "By registering, I agree to EMBIM's",
-                              style: TextStyle(fontSize: 11),
+                              validator: (value) {
+                                final password = value ?? '';
+                                if (password.length < 10 ||
+                                    !RegExp(r'[a-z]').hasMatch(password) ||
+                                    !RegExp(r'[A-Z]').hasMatch(password) ||
+                                    !RegExp(r'[0-9]').hasMatch(password)) {
+                                  return 'Kata sandi belum memenuhi ketentuan.';
+                                }
+                                return null;
+                              },
                             ),
-                            _policyLink('Terms & Conditions,'),
-                            _policyLink('Privacy Policy,'),
-                            const Text('and', style: TextStyle(fontSize: 11)),
-                            _policyLink('Acceptable Use Policy.'),
-                          ],
-                        ),
-                        const SizedBox(height: 28),
-                        ElevatedButton(
-                          onPressed: _register,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: primaryColor,
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size.fromHeight(50),
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
+                          ),
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: backgroundColor,
                               borderRadius: BorderRadius.circular(12),
                             ),
-                          ),
-                          child: const Text(
-                            'Create Account',
-                            style: TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                        const SizedBox(height: 22),
-                        const Divider(color: backgroundColor),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'ALREADY HAVE AN ACCOUNT?',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: mutedColor,
-                            fontSize: 11,
-                            letterSpacing: 1.1,
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            if (widget.onLogin != null) {
-                              widget.onLogin!();
-                            } else {
-                              Navigator.of(context)
-                                  .pushReplacementNamed('/login');
-                            }
-                          },
-                          child: const Text(
-                            'Login here',
-                            style: TextStyle(
-                              decoration: TextDecoration.underline,
-                              color: Color.fromRGBO(21, 93, 252, 1),
-                              decorationColor: Color.fromRGBO(21, 93, 252, 1),
-                              fontWeight: FontWeight.w600,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Kata sandi harus memuat:',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                _passwordRule('Minimal 10 karakter'),
+                                _passwordRule('Minimal satu huruf kecil'),
+                                _passwordRule('Minimal satu huruf kapital'),
+                                _passwordRule('Minimal satu angka'),
+                              ],
                             ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 30),
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: 3,
+                            runSpacing: 3,
+                            children: [
+                              const Text(
+                                'Dengan mendaftar, saya menyetujui',
+                                style: TextStyle(fontSize: 12),
+                              ),
+                              _policyLink('Syarat & Ketentuan,'),
+                              _policyLink('Kebijakan Privasi,'),
+                              const Text('dan', style: TextStyle(fontSize: 12)),
+                              _policyLink('Kebijakan Penggunaan EMBIM.'),
+                            ],
+                          ),
+                          const SizedBox(height: 28),
+                          ElevatedButton(
+                            onPressed: _register,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: primaryColor,
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size.fromHeight(50),
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: const Text(
+                              'Buat Akun',
+                              style: TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                          const SizedBox(height: 22),
+                          const Divider(color: backgroundColor),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'SUDAH PUNYA AKUN?',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: mutedColor,
+                              fontSize: 12,
+                              letterSpacing: 1.1,
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              if (widget.onLogin != null) {
+                                widget.onLogin!();
+                              } else {
+                                Navigator.of(context)
+                                    .pushReplacementNamed('/login');
+                              }
+                            },
+                            child: const Text(
+                              'Masuk di sini',
+                              style: TextStyle(
+                                decoration: TextDecoration.underline,
+                                color: Color.fromRGBO(21, 93, 252, 1),
+                                decorationColor: Color.fromRGBO(21, 93, 252, 1),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 22),
-              const Text(
-                '© 2026 EMBIM. All rights reserved.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: mutedColor, fontSize: 12),
-              ),
-            ],
+                const SizedBox(height: 22),
+                const Text(
+                  '© 2026 EMBIM. Hak cipta dilindungi.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: mutedColor, fontSize: 12),
+                ),
+              ],
+            ),
           ),
         ),
       ),
