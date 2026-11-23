@@ -314,7 +314,6 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
     return _card(
       title: 'Additional Notes',
       child: TextFormField(
-        initialValue: 'Mobilnya bersih',
         minLines: 3,
         maxLines: 3,
         style: const TextStyle(
@@ -323,7 +322,7 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
           height: 1.5,
         ),
         decoration: InputDecoration(
-          filled: true,
+          hintText: 'contoh: Bersihkan sebelum digunakan',
           fillColor: fieldBackground,
           contentPadding: const EdgeInsets.all(14),
           enabledBorder: OutlineInputBorder(

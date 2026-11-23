@@ -16,4 +16,3 @@ void main() {
     expect(find.text('EMBIM'), findsOneWidget);
   });
 }
-

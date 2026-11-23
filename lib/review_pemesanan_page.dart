@@ -168,14 +168,15 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                                 style: TextStyle(fontSize: 12, color: _abu),
                               ),
                               const SizedBox(height: 8),
-                              Row(
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
                                 children: [
                                   _chip(
                                     'B 1735 KZT',
                                     const Color(0xFF1E2939),
                                     Colors.white,
                                   ),
-                                  const SizedBox(width: 6),
                                   _chip(
                                     'Plat Ganjil',
                                     const Color(0xFFDBEAFE),
