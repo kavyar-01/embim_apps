@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'landing_page.dart' show EmbimBottomNavBar;
+import 'responsive.dart';
 
 // Warna
 const primaryBlue = Color(0xFF155DFC);
@@ -16,7 +17,7 @@ const textDark = Color(0xFF0F172A);
 const textMedium = Color(0xFF334155);
 const textSoft = Color(0xFF475569);
 const textMuted = Color(0xFF64748B);
-const textHint = Color(0xFF94A3B8);
+const textHint = Color(0xFF64748B);
 const textDisabled = Color(0xFFCBD5E1);
 
 // Dekorasi kartu yang dipakai di panel filter dan kartu mobil
@@ -27,11 +28,11 @@ const cardDecoration = BoxDecoration(
 );
 
 // Warna status (My Bookings)
-const successColor = Color(0xFF059669);
+const successColor = Color(0xFF047857);
 const successBackground = Color(0xFFECFDF5);
 const successBorder = Color(0xFFA7F3D0);
 
-const dangerColor = Color(0xFFDC2626);
+const dangerColor = Color(0xFFB91C1C);
 const dangerBackground = Color(0xFFFEF2F2);
 const dangerBorder = Color(0xFFFECACA);
 
@@ -39,7 +40,7 @@ const purpleColor = Color(0xFF9333EA);
 const purpleBackground = Color(0xFFFAF5FF);
 const purpleBorder = Color(0xFFE9D5FF);
 
-const warningColor = Color(0xFFD97706);
+const warningColor = Color(0xFFB45309);
 const warningBackground = Color(0xFFFEF3C7);
 const warningBorder = Color(0xFFFDE68A);
 const noteBackground = Color(0xFFFFFBEB);
@@ -57,10 +58,10 @@ enum BookingStatus { confirmed, ongoing, completed, cancelled }
 
 extension BookingStatusStyle on BookingStatus {
   String get label => switch (this) {
-    BookingStatus.confirmed => 'Confirmed',
-    BookingStatus.ongoing => 'Ongoing',
-    BookingStatus.completed => 'Completed',
-    BookingStatus.cancelled => 'Cancelled',
+    BookingStatus.confirmed => 'Terkonfirmasi',
+    BookingStatus.ongoing => 'Berlangsung',
+    BookingStatus.completed => 'Selesai',
+    BookingStatus.cancelled => 'Dibatalkan',
   };
 
   Color get color => switch (this) {
@@ -147,7 +148,7 @@ const sampleBookings = <RentalBooking>[
     durationDays: 3,
     isPaid: true,
     totalPayment: 2250000,
-    note: 'Please prepare the vehicle at Bandung city center.',
+    note: 'Mohon siapkan kendaraan di pusat kota Bandung.',
     plateLastDigit: 9,
   ),
   RentalBooking(
@@ -169,8 +170,8 @@ const sampleBookings = <RentalBooking>[
     year: 2023,
     imagePath: 'assets/images/cars/hrv.jpg',
     status: BookingStatus.completed,
-    startDate: '20 May 2026',
-    endDate: '23 May 2026',
+    startDate: '20 Mei 2026',
+    endDate: '23 Mei 2026',
     durationDays: 3,
     isPaid: true,
     totalPayment: 1650000,
@@ -183,8 +184,8 @@ const sampleBookings = <RentalBooking>[
     year: 2023,
     imagePath: 'assets/images/cars/avanza.jpg',
     status: BookingStatus.completed,
-    startDate: '05 May 2026',
-    endDate: '08 May 2026',
+    startDate: '05 Mei 2026',
+    endDate: '08 Mei 2026',
     durationDays: 3,
     isPaid: true,
     totalPayment: 1050000,
@@ -263,9 +264,9 @@ class PillChip extends StatelessWidget {
   }
 }
 
-const _smallMuted = TextStyle(fontSize: 11, color: textMuted);
+const _smallMuted = TextStyle(fontSize: 12, color: textMuted);
 const _infoLabel = TextStyle(
-  fontSize: 9,
+  fontSize: 11,
   fontWeight: FontWeight.w500,
   letterSpacing: 0.3,
   color: textMuted,
@@ -332,7 +333,7 @@ class BookingCard extends StatelessWidget {
                 const SizedBox(height: 14),
                 const Divider(color: borderColor, height: 1),
                 const SizedBox(height: 12),
-                const Text('Total Payment', style: _smallMuted),
+                const Text('Total Pembayaran', style: _smallMuted),
                 const SizedBox(height: 2),
                 Text(
                   rupiah(booking.totalPayment),
@@ -364,7 +365,7 @@ class BookingCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Booking #${booking.id}', style: _smallMuted),
+              Text('Pemesanan #${booking.id}', style: _smallMuted),
               const SizedBox(height: 4),
               Text(
                 booking.carName,
@@ -394,7 +395,7 @@ class BookingCard extends StatelessWidget {
             if (booking.fine > 0) ...[
               const SizedBox(height: 8),
               _badge(
-                'Fine: ${rupiah(booking.fine)}',
+                'Denda: ${rupiah(booking.fine)}',
                 dangerColor,
                 dangerBackground,
                 dangerBorder,
@@ -410,19 +411,35 @@ class BookingCard extends StatelessWidget {
   // Tanggal mulai, selesai, durasi, dan status pembayaran dalam satu baris
   Widget _information() {
     final payment = booking.isPaid
-        ? _badge('Paid', successColor, successBackground, successBackground)
-        : _badge('Unpaid', warningColor, warningBackground, warningBackground);
+        ? _badge('Lunas', successColor, successBackground, successBackground)
+        : _badge(
+            'Belum Lunas',
+            warningColor,
+            warningBackground,
+            warningBackground,
+          );
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(child: _info('START DATE', _infoValue(booking.startDate))),
-        Expanded(child: _info('END DATE', _infoValue(booking.endDate))),
-        Expanded(
-          child: _info('DURATION', _infoValue('${booking.durationDays} Days')),
-        ),
-        Expanded(child: _info('PAYMENT', payment)),
-      ],
+    final items = [
+      _info('TGL. MULAI', _infoValue(booking.startDate)),
+      _info('TGL. SELESAI', _infoValue(booking.endDate)),
+      _info('DURASI', _infoValue('${booking.durationDays} hari')),
+      _info('PEMBAYARAN', payment),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final kolom = constraints.maxWidth >= 420 ? 4 : 2;
+        final lebar = ((constraints.maxWidth - 12 * (kolom - 1)) / kolom)
+            .floorToDouble();
+
+        return Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            for (final item in items) SizedBox(width: lebar, child: item),
+          ],
+        );
+      },
     );
   }
 
@@ -436,20 +453,20 @@ class BookingCard extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         _pillButton(
-          'Download Receipt',
+          'Unduh Struk',
           color: successColor,
           border: successBorder,
           onTap: () => onAction('receipt'),
         ),
         if (status == BookingStatus.confirmed) ...[
           _pillButton(
-            'Cancel Booking',
+            'Batalkan',
             color: dangerColor,
             border: dangerBorder,
             onTap: onCancel,
           ),
           _pillButton(
-            'View Details',
+            'Lihat Detail',
             color: Colors.white,
             border: primaryBlue,
             fill: primaryBlue,
@@ -458,7 +475,7 @@ class BookingCard extends StatelessWidget {
         ],
         if (status == BookingStatus.ongoing)
           _badge(
-            'Ongoing',
+            'Berlangsung',
             status.color,
             status.background,
             status.border,
@@ -466,14 +483,14 @@ class BookingCard extends StatelessWidget {
           ),
         if (status == BookingStatus.completed) ...[
           _pillButton(
-            'Give Review',
+            'Beri Ulasan',
             color: warningColor,
             border: warningBorder,
             icon: Icons.star_border,
             onTap: () => onAction('review'),
           ),
           _pillButton(
-            'Rent Again',
+            'Sewa Lagi',
             color: primaryBlue,
             border: chipBorderBlue,
             onTap: () => onAction('rentAgain'),
@@ -499,7 +516,11 @@ class BookingCard extends StatelessWidget {
           Expanded(
             child: Text(
               note,
-              style: const TextStyle(fontSize: 11, color: noteTextColor),
+              style: const TextStyle(
+                fontSize: 12,
+                color: noteTextColor,
+                height: 1.4,
+              ),
             ),
           ),
         ],
@@ -525,7 +546,7 @@ class BookingCard extends StatelessWidget {
         minimumSize: const Size(0, 32),
         padding: const EdgeInsets.symmetric(horizontal: 12),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+        textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -552,7 +573,7 @@ class BookingCard extends StatelessWidget {
     return Text(
       text,
       style: const TextStyle(
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: FontWeight.w600,
         color: textDark,
       ),
@@ -592,7 +613,7 @@ class BookingCard extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontSize: large ? 11 : 10,
+              fontSize: large ? 12 : 11,
               fontWeight: FontWeight.w600,
               color: color,
             ),
@@ -621,7 +642,7 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
     'rentAgain': 'Halaman pemesanan ulang belum dihubungkan.',
   };
   static const _filterLabelStyle = TextStyle(
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: FontWeight.w600,
     color: textMuted,
   );
@@ -676,7 +697,7 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Cancel Booking?'),
+        title: const Text('Batalkan Pesanan?'),
         content: Text(
           'Batalkan pemesanan ${booking.carName} #${booking.id}?\n\n'
           'Ini simulasi lokal. Tidak ada transaksi atau '
@@ -685,12 +706,12 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Keep Booking'),
+            child: const Text('Tidak, Simpan'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Cancel Booking'),
+            child: const Text('Ya, Batalkan'),
           ),
         ],
       ),
@@ -713,7 +734,7 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
     return Center(
       heightFactor: 1,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
+        constraints: const BoxConstraints(maxWidth: 1100),
         child: child,
       ),
     );
@@ -736,7 +757,7 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const Text(
-                    'My Bookings',
+                    'Pesanan Saya',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w800,
@@ -745,7 +766,7 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Your vehicle rental history and status',
+                    'Riwayat dan status penyewaan kendaraan Anda',
                     style: TextStyle(fontSize: 13, color: textHint),
                   ),
                   const SizedBox(height: 16),
@@ -765,15 +786,18 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
                         style: TextStyle(color: textMuted),
                       ),
                     ),
-                  for (final booking in bookings)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: BookingCard(
-                        booking: booking,
-                        onAction: (action) => _onAction(action, booking),
-                        onCancel: () => _cancelBooking(booking),
-                      ),
-                    ),
+                  GridResponsif(
+                    lebarMinKartu: 340,
+                    children: [
+                      for (final booking in bookings)
+                        BookingCard(
+                          booking: booking,
+                          onAction: (action) => _onAction(action, booking),
+                          onCancel: () => _cancelBooking(booking),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
                 ],
               ),
             ),
@@ -790,7 +814,7 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('Plate Filter', style: _filterLabelStyle),
+          const Text('Filter Pelat', style: _filterLabelStyle),
           for (final option in _plateOptions) ...[
             const SizedBox(width: 8),
             PillChip(
@@ -816,11 +840,13 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Status Filter', style: _filterLabelStyle),
+          const Text('Filter Status', style: _filterLabelStyle),
           const SizedBox(height: 8),
           LayoutBuilder(
             builder: (context, constraints) {
-              final width = (constraints.maxWidth - 8) / 2;
+              final kolom = constraints.maxWidth >= 560 ? 5 : 2;
+              final width = ((constraints.maxWidth - 8 * (kolom - 1)) / kolom)
+                  .floorToDouble();
 
               return Wrap(
                 spacing: 8,
@@ -858,7 +884,7 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
             children: [
               Expanded(
                 child: Text(
-                  status?.label ?? 'All',
+                  status?.label ?? 'Semua',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -867,8 +893,8 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
                 ),
               ),
               Container(
-                width: 18,
-                height: 18,
+                width: 22,
+                height: 22,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: active
@@ -879,7 +905,7 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
                 child: Text(
                   '${_byStatus(status).length}',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 11,
                     color: active ? Colors.white : textMuted,
                   ),
                 ),

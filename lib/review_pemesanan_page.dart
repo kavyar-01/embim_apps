@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'mobile_booking_confir.dart';
+import 'responsive.dart';
 
 class ReviewPemesananPage extends StatefulWidget {
   const ReviewPemesananPage({super.key});
@@ -33,65 +34,67 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                 color: Colors.white,
                 border: Border(bottom: BorderSide(color: _garis)),
               ),
-              child: Row(
-                children: [
-                  InkWell(
-                    onTap: () => Navigator.maybePop(context),
-                    borderRadius: BorderRadius.circular(12),
-                    child: Container(
+              child: KontenTengah(
+                child: Row(
+                  children: [
+                    InkWell(
+                      onTap: () => Navigator.maybePop(context),
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          border: Border.all(color: _garis),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.arrow_back,
+                          color: _teks,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Tinjau pemesanan',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: _teks,
+                            ),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            'Langkah 3 dari 3',
+                            style: TextStyle(fontSize: 12, color: _abu),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
+                        shape: BoxShape.circle,
                         border: Border.all(color: _garis),
-                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(
-                        Icons.arrow_back,
+                        Icons.help_outline,
                         color: _teks,
                         size: 20,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Review pemesanan',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: _teks,
-                          ),
-                        ),
-                        SizedBox(height: 2),
-                        Text(
-                          'Langkah 3 dari 3',
-                          style: TextStyle(fontSize: 12, color: _abu),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: _garis),
-                    ),
-                    child: const Icon(
-                      Icons.help_outline,
-                      color: _teks,
-                      size: 20,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: Responsif.paddingTengah(context),
                 children: [
                   _kartu(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
@@ -143,7 +146,7 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
                           child: Image.asset(
-                            'assets/images/fortuner.png',
+                            'assets/images/cars/avanza.jpg',
                             width: 84,
                             height: 64,
                             fit: BoxFit.cover,
@@ -155,7 +158,7 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Text(
-                                'Toyota Fortuner',
+                                'Toyota Avanza',
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700,
@@ -178,9 +181,9 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                                     Colors.white,
                                   ),
                                   _chip(
-                                    'Plat Ganjil',
+                                    'Pelat Ganjil',
                                     const Color(0xFFDBEAFE),
-                                    _biru,
+                                    const Color(0xFF1447E6),
                                   ),
                                 ],
                               ),
@@ -362,68 +365,74 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
         ),
       ),
       bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Total 4 hari',
+        child: KontenTengah(
+          maxWidth: 712,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Total 4 hari',
+                          style: TextStyle(fontSize: 12, color: _abu),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          'Rp1.700.000',
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                            color: _biru,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Spacer(),
+                    Padding(
+                      padding: EdgeInsets.only(bottom: 4),
+                      child: Text(
+                        'Belum termasuk deposit',
                         style: TextStyle(fontSize: 12, color: _abu),
                       ),
-                      SizedBox(height: 2),
-                      Text(
-                        'Rp1.700.000',
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w800,
-                          color: _biru,
-                        ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 56,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _biru,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                    ],
-                  ),
-                  Spacer(),
-                  Padding(
-                    padding: EdgeInsets.only(bottom: 4),
-                    child: Text(
-                      'Belum termasuk deposit',
-                      style: TextStyle(fontSize: 12, color: _abu),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _biru,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (context) => const BookingConfirmationPage(),
+                      ),
                     ),
-                  ),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (context) => const BookingConfirmationPage(),
+                    icon: const Icon(Icons.arrow_forward, size: 20),
+                    label: const Text(
+                      'Lanjut ke Pembayaran',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  ),
-                  icon: const Icon(Icons.arrow_forward, size: 20),
-                  label: const Text(
-                    'Lanjut ke pembayaran',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'landing_page.dart' show EmbimBottomNavBar;
+import 'my_bookings_page.dart' show MyBookingsPage;
+import 'responsive.dart';
 
 void main() {
   runApp(
@@ -22,7 +24,7 @@ class CarCatalogMobileApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'EMBIM — Car Catalog',
+      title: 'EMBIM — Katalog Mobil',
       locale: DevicePreview.locale(context),
       builder: DevicePreview.appBuilder,
       theme: ThemeData(
@@ -84,7 +86,7 @@ const sampleCars = <Car>[
     year: 2022,
     seats: 7,
     fuel: 'Diesel',
-    transmission: 'Automatic',
+    transmission: 'Otomatis',
     stock: 1,
     price: 750000,
     image: 'assets/images/cars/fortuner.jpg',
@@ -94,8 +96,8 @@ const sampleCars = <Car>[
     name: 'Toyota Avanza',
     year: 2023,
     seats: 7,
-    fuel: 'Gasoline',
-    transmission: 'Automatic',
+    fuel: 'Bensin',
+    transmission: 'Otomatis',
     stock: 2,
     price: 350000,
     image: 'assets/images/cars/avanza.jpg',
@@ -105,8 +107,8 @@ const sampleCars = <Car>[
     name: 'Honda Brio',
     year: 2023,
     seats: 5,
-    fuel: 'Gasoline',
-    transmission: 'Automatic',
+    fuel: 'Bensin',
+    transmission: 'Otomatis',
     stock: 4,
     price: 300000,
     image: 'assets/images/cars/brio.jpg',
@@ -116,8 +118,8 @@ const sampleCars = <Car>[
     name: 'Mitsubishi Xpander',
     year: 2023,
     seats: 7,
-    fuel: 'Gasoline',
-    transmission: 'Automatic',
+    fuel: 'Bensin',
+    transmission: 'Otomatis',
     stock: 2,
     price: 450000,
     image: 'assets/images/cars/xpander.jpg',
@@ -138,8 +140,8 @@ const sampleCars = <Car>[
     name: 'Honda HR-V',
     year: 2023,
     seats: 5,
-    fuel: 'Gasoline',
-    transmission: 'Automatic',
+    fuel: 'Bensin',
+    transmission: 'Otomatis',
     stock: 2,
     price: 550000,
     image: 'assets/images/cars/hrv.jpg',
@@ -149,7 +151,7 @@ const sampleCars = <Car>[
     name: 'Suzuki Ertiga',
     year: 2023,
     seats: 7,
-    fuel: 'Gasoline',
+    fuel: 'Bensin',
     transmission: 'Manual',
     stock: 3,
     price: 320000,
@@ -160,8 +162,8 @@ const sampleCars = <Car>[
     name: 'Hyundai Stargazer',
     year: 2023,
     seats: 7,
-    fuel: 'Gasoline',
-    transmission: 'Automatic',
+    fuel: 'Bensin',
+    transmission: 'Otomatis',
     stock: 2,
     price: 380000,
     image: 'assets/images/cars/stargazer.jpg',
@@ -172,7 +174,7 @@ const sampleCars = <Car>[
     year: 2022,
     seats: 7,
     fuel: 'Diesel',
-    transmission: 'Automatic',
+    transmission: 'Otomatis',
     stock: 1,
     price: 800000,
     image: 'assets/images/cars/fortuner.jpg',
@@ -183,7 +185,7 @@ const sampleCars = <Car>[
     year: 2023,
     seats: 7,
     fuel: 'Diesel',
-    transmission: 'Automatic',
+    transmission: 'Otomatis',
     stock: 1,
     price: 850000,
     image: 'assets/images/cars/pajero.jpg',
@@ -193,8 +195,8 @@ const sampleCars = <Car>[
     name: 'Wuling Air EV',
     year: 2023,
     seats: 4,
-    fuel: 'Electric',
-    transmission: 'Automatic',
+    fuel: 'Listrik',
+    transmission: 'Otomatis',
     stock: 2,
     price: 300000,
     image: 'assets/images/cars/airev.jpg',
@@ -204,8 +206,8 @@ const sampleCars = <Car>[
     name: 'Hyundai Ioniq 5',
     year: 2023,
     seats: 5,
-    fuel: 'Electric',
-    transmission: 'Automatic',
+    fuel: 'Listrik',
+    transmission: 'Otomatis',
     stock: 1,
     price: 950000,
     image: 'assets/images/cars/ioniq5.jpg',
@@ -239,12 +241,12 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
   final _maxPrice = TextEditingController();
   final _scroll = ScrollController();
 
-  String _fuel = 'All';
-  String _transmission = 'All';
-  String _capacity = 'All';
-  String _plate = 'All';
+  String _fuel = 'Semua';
+  String _transmission = 'Semua';
+  String _capacity = 'Semua';
+  String _plate = 'Semua';
 
-  String _activeHeaderNav = 'Browse Cars';
+  String _activeHeaderNav = 'Cari Mobil';
 
   List<Car> _results = [];
   int _page = 1;
@@ -302,15 +304,15 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
               .toLowerCase();
 
       if (!searchable.contains(query)) return false;
-      if (_fuel != 'All' && car.fuel != _fuel) return false;
-      if (_transmission != 'All' && car.transmission != _transmission) {
+      if (_fuel != 'Semua' && car.fuel != _fuel) return false;
+      if (_transmission != 'Semua' && car.transmission != _transmission) {
         return false;
       }
       if (seats != null && car.seats != seats) return false;
       if (min != null && car.price < min) return false;
       if (max != null && car.price > max) return false;
 
-      if (_plate != 'All') {
+      if (_plate != 'Semua') {
         final digit = car.plateLastDigit;
         if (digit == null) return false;
         if (_plate == 'Ganjil' && digit.isEven) return false;
@@ -337,10 +339,10 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
     _maxPrice.clear();
 
     setState(() {
-      _fuel = 'All';
-      _transmission = 'All';
-      _capacity = 'All';
-      _plate = 'All';
+      _fuel = 'Semua';
+      _transmission = 'Semua';
+      _capacity = 'Semua';
+      _plate = 'Semua';
       _results = List.of(widget.cars);
       _page = 1;
     });
@@ -351,9 +353,9 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
   }
 
   void _headerAction(String name) {
-    if (name == 'Browse Cars') {
+    if (name == 'Cari Mobil') {
       setState(() {
-        _activeHeaderNav = 'Browse Cars';
+        _activeHeaderNav = 'Cari Mobil';
       });
       _scroll.animateTo(
         0,
@@ -366,7 +368,7 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
       return;
     }
 
-    if (name == 'Home') {
+    if (name == 'Beranda') {
       Navigator.of(context).popUntil((route) => route.isFirst);
       if (widget.onHeaderNavigation != null) {
         widget.onHeaderNavigation!(name);
@@ -374,7 +376,7 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
       return;
     }
 
-    if (name == 'Login') {
+    if (name == 'Masuk') {
       Navigator.of(context).pushNamed('/login');
       if (widget.onHeaderNavigation != null) {
         widget.onHeaderNavigation!(name);
@@ -382,7 +384,7 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
       return;
     }
 
-    if (name == 'Sign Up') {
+    if (name == 'Daftar') {
       Navigator.of(context).pushNamed('/register');
       if (widget.onHeaderNavigation != null) {
         widget.onHeaderNavigation!(name);
@@ -390,26 +392,25 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
       return;
     }
 
-    if (name == 'My Bookings') {
-      setState(() {
-        _activeHeaderNav = 'My Bookings';
-      });
+    if (name == 'Pesanan Saya') {
       if (widget.onHeaderNavigation != null) {
         widget.onHeaderNavigation!(name);
       } else {
-        _message('Halaman My Bookings belum tersedia.');
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (context) => const MyBookingsPage()),
+        );
       }
       return;
     }
 
-    if (name == 'Contact Us') {
+    if (name == 'Hubungi Kami') {
       setState(() {
-        _activeHeaderNav = 'Contact Us';
+        _activeHeaderNav = 'Hubungi Kami';
       });
       if (widget.onHeaderNavigation != null) {
         widget.onHeaderNavigation!(name);
       } else {
-        _message('Halaman Contact Us belum tersedia.');
+        _message('Halaman Hubungi Kami belum tersedia.');
       }
       return;
     }
@@ -443,91 +444,100 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _header(),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 16,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Text(
-                      'Car Catalog',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF0F172A),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Find our vehicles ready to accompany your journey',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: primaryBlue,
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    _filterPanel(),
-                    const SizedBox(height: 18),
-                    Text.rich(
-                      TextSpan(
-                        text: 'Showing ',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF64748B),
+              KontenTengah(
+                maxWidth: 1100,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text(
+                        'Katalog Mobil',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF0F172A),
                         ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Temukan kendaraan yang siap menemani perjalanan Anda',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: primaryBlue,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      _filterPanel(),
+                      const SizedBox(height: 18),
+                      Text.rich(
+                        TextSpan(
+                          text: 'Menampilkan ',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF64748B),
+                          ),
+                          children: [
+                            TextSpan(
+                              text: '$currentCount',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF0F172A),
+                              ),
+                            ),
+                            const TextSpan(text: ' dari '),
+                            TextSpan(
+                              text: '${_results.length}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF0F172A),
+                              ),
+                            ),
+                            TextSpan(
+                              text: ' mobil · Halaman $_page/$_pageCount',
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      if (_results.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 40),
+                          child: Text(
+                            'Tidak ada mobil yang sesuai dengan filter.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Color(0xFF64748B)),
+                          ),
+                        ),
+                      // 1 kolom di ponsel, 2–3 kolom di tablet
+                      GridResponsif(
+                        lebarMinKartu: 300,
                         children: [
-                          TextSpan(
-                            text: '$currentCount',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF0F172A),
+                          for (final (index, car) in _visibleCars.indexed)
+                            _CarCard(
+                              car: car,
+                              onTap: () {
+                                if (index == 0) {
+                                  Navigator.of(context)
+                                      .pushNamed('/detail_car');
+                                } else if (widget.onViewDetails != null) {
+                                  widget.onViewDetails!(car);
+                                } else {
+                                  _message('Detail ${car.name} dipilih.');
+                                }
+                              },
                             ),
-                          ),
-                          const TextSpan(text: ' of '),
-                          TextSpan(
-                            text: '${_results.length}',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF0F172A),
-                            ),
-                          ),
-                          TextSpan(text: ' cars - Page $_page/$_pageCount'),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 14),
-                    if (_results.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 40),
-                        child: Text(
-                          'Tidak ada mobil yang sesuai dengan filter.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: Color(0xFF64748B)),
-                        ),
-                      ),
-                    for (final (index, car) in _visibleCars.indexed)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: _CarCard(
-                          car: car,
-                          onTap: () {
-                            if (index == 0) {
-                              Navigator.of(context).pushNamed('/detail_car');
-                            } else if (widget.onViewDetails != null) {
-                              widget.onViewDetails!(car);
-                            } else {
-                              _message('Detail ${car.name} dipilih.');
-                            }
-                          },
-                        ),
-                      ),
-                    const SizedBox(height: 8),
-                    _pagination(),
-                    const SizedBox(height: 24),
-                  ],
+                      const SizedBox(height: 24),
+                      _pagination(),
+                      const SizedBox(height: 24),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -544,111 +554,58 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
         color: Colors.white,
         border: Border(bottom: BorderSide(color: borderColor)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              if (Navigator.of(context).canPop()) ...[
-                IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.arrow_back, color: Color(0xFF0F172A)),
-                  tooltip: 'Kembali',
-                ),
-                const SizedBox(width: 4),
-              ],
-              Expanded(
-                child: GestureDetector(
-                  onTap: () =>
-                      Navigator.of(context).popUntil((route) => route.isFirst),
-                  child: Stack(
-                    children: [
-                      Text(
-                        'EMBIM',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1.0,
-                          foreground: Paint()
-                            ..style = PaintingStyle.stroke
-                            ..strokeWidth = 1.2
-                            ..color = primaryBlue,
+      child: KontenTengah(
+        maxWidth: 1068,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                if (Navigator.of(context).canPop()) ...[
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(
+                      Icons.arrow_back,
+                      color: Color(0xFF0F172A),
+                    ),
+                    tooltip: 'Kembali',
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () =>
+                        Navigator.of(context)
+                            .popUntil((route) => route.isFirst),
+                    child: Stack(
+                      children: [
+                        Text(
+                          'EMBIM',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.0,
+                            foreground: Paint()
+                              ..style = PaintingStyle.stroke
+                              ..strokeWidth = 1.2
+                              ..color = primaryBlue,
+                          ),
                         ),
-                      ),
-                      const Text(
-                        'EMBIM',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1.0,
-                          color: primaryBlue,
+                        const Text(
+                          'EMBIM',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.0,
+                            color: primaryBlue,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              InkWell(
-                onTap: () => _headerAction('Login'),
-                borderRadius: BorderRadius.circular(20),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: borderColor),
-                  ),
-                  child: const Text(
-                    'Login',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF334155),
+                      ],
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              InkWell(
-                onTap: () => _headerAction('Sign Up'),
-                borderRadius: BorderRadius.circular(20),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: primaryBlue,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Text(
-                    'Sign Up',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final label in [
-                'Home',
-                'Browse Cars',
-                'My Bookings',
-                'Contact Us',
-              ])
                 InkWell(
-                  onTap: () => _headerAction(label),
+                  onTap: () => _headerAction('Masuk'),
                   borderRadius: BorderRadius.circular(20),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
@@ -656,33 +613,93 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: _activeHeaderNav == label
-                          ? const Color(0xFFEFF6FF)
-                          : Colors.white,
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: _activeHeaderNav == label
-                            ? const Color(0xFFDBEAFE)
-                            : borderColor,
-                      ),
+                      border: Border.all(color: borderColor),
                     ),
-                    child: Text(
-                      label,
+                    child: const Text(
+                      'Masuk',
                       style: TextStyle(
                         fontSize: 13,
-                        fontWeight: _activeHeaderNav == label
-                            ? FontWeight.w600
-                            : FontWeight.w500,
-                        color: _activeHeaderNav == label
-                            ? primaryBlue
-                            : const Color(0xFF334155),
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF334155),
                       ),
                     ),
                   ),
                 ),
-            ],
-          ),
-        ],
+                const SizedBox(width: 8),
+                InkWell(
+                  onTap: () => _headerAction('Daftar'),
+                  borderRadius: BorderRadius.circular(20),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: primaryBlue,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Text(
+                      'Daftar',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final label in [
+                  'Beranda',
+                  'Cari Mobil',
+                  'Pesanan Saya',
+                  'Hubungi Kami',
+                ])
+                  InkWell(
+                    onTap: () => _headerAction(label),
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _activeHeaderNav == label
+                            ? const Color(0xFFEFF6FF)
+                            : Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: _activeHeaderNav == label
+                              ? const Color(0xFFDBEAFE)
+                              : borderColor,
+                        ),
+                      ),
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: _activeHeaderNav == label
+                              ? FontWeight.w600
+                              : FontWeight.w500,
+                          color: _activeHeaderNav == label
+                              ? primaryBlue
+                              : const Color(0xFF334155),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -715,7 +732,7 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
               GestureDetector(
                 onTap: _reset,
                 child: const Text(
-                  'Reset',
+                  'Atur Ulang',
                   style: TextStyle(
                     color: primaryBlue,
                     fontSize: 13,
@@ -730,15 +747,15 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
             controller: _query,
             onSubmitted: (_) => _applyFilters(),
             decoration: InputDecoration(
-              hintText: 'brand, model, type...',
+              hintText: 'Cari merek, model, atau tipe...',
               hintStyle: const TextStyle(
                 fontSize: 13,
-                color: Color(0xFF94A3B8),
+                color: Color(0xFF64748B),
               ),
               prefixIcon: const Icon(
                 Icons.search,
                 size: 20,
-                color: Color(0xFF94A3B8),
+                color: Color(0xFF64748B),
               ),
               fillColor: const Color(0xFFF8FAFC),
               filled: true,
@@ -762,32 +779,32 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
             ),
           ),
           _choices(
-            'FUEL TYPE',
-            ['All', 'Diesel', 'Hybrid', 'Gasoline', 'Electric'],
+            'BAHAN BAKAR',
+            ['Semua', 'Diesel', 'Hibrida', 'Bensin', 'Listrik'],
             _fuel,
             (value) => setState(() => _fuel = value),
           ),
           _choices(
-            'TRANSMISSION',
-            ['All', 'Automatic', 'Manual'],
+            'TRANSMISI',
+            ['Semua', 'Otomatis', 'Manual'],
             _transmission,
             (value) => setState(() => _transmission = value),
           ),
           _choices(
-            'CAPACITY',
-            ['All', '5 Seats', '7 Seats', '8 Seats'],
+            'KAPASITAS',
+            ['Semua', '5 Kursi', '7 Kursi', '8 Kursi'],
             _capacity,
             (value) => setState(() => _capacity = value),
           ),
           _choices(
-            'PLATE',
-            ['All', 'Ganjil', 'Genap'],
+            'PELAT',
+            ['Semua', 'Ganjil', 'Genap'],
             _plate,
             (value) => setState(() => _plate = value),
           ),
           const SizedBox(height: 16),
           const Text(
-            'PRICE RANGE / DAY',
+            'RENTANG HARGA / HARI',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
@@ -810,7 +827,7 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
-                          color: Color(0xFF94A3B8),
+                          color: Color(0xFF64748B),
                         ),
                       ),
                     ),
@@ -818,10 +835,10 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
                       minWidth: 0,
                       minHeight: 0,
                     ),
-                    hintText: 'Min price',
+                    hintText: 'Harga min.',
                     hintStyle: const TextStyle(
                       fontSize: 13,
-                      color: Color(0xFF94A3B8),
+                      color: Color(0xFF64748B),
                     ),
                     fillColor: const Color(0xFFF8FAFC),
                     filled: true,
@@ -858,7 +875,7 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
-                          color: Color(0xFF94A3B8),
+                          color: Color(0xFF64748B),
                         ),
                       ),
                     ),
@@ -866,10 +883,10 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
                       minWidth: 0,
                       minHeight: 0,
                     ),
-                    hintText: 'Max price',
+                    hintText: 'Harga maks.',
                     hintStyle: const TextStyle(
                       fontSize: 13,
-                      color: Color(0xFF94A3B8),
+                      color: Color(0xFF64748B),
                     ),
                     fillColor: const Color(0xFFF8FAFC),
                     filled: true,
@@ -910,7 +927,7 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
                 ),
               ),
               child: const Text(
-                'Search',
+                'Cari',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
               ),
             ),
@@ -987,112 +1004,116 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
   }
 
   Widget _pagination() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        InkWell(
-          onTap: _page > 1 ? () => _changePage(_page - 1) : null,
-          borderRadius: BorderRadius.circular(20),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: borderColor),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.chevron_left,
-                  size: 18,
-                  color: _page > 1
-                      ? const Color(0xFF475569)
-                      : const Color(0xFFCBD5E1),
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  'Prev',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          InkWell(
+            onTap: _page > 1 ? () => _changePage(_page - 1) : null,
+            borderRadius: BorderRadius.circular(20),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: borderColor),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.chevron_left,
+                    size: 18,
                     color: _page > 1
                         ? const Color(0xFF475569)
                         : const Color(0xFFCBD5E1),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 4),
+                  Text(
+                    'Sebelumnya',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: _page > 1
+                          ? const Color(0xFF475569)
+                          : const Color(0xFFCBD5E1),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-        const SizedBox(width: 10),
-        for (var page = 1; page <= _pageCount; page++)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: InkWell(
-              onTap: () => _changePage(page),
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                width: 42,
-                height: 42,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: _page == page ? primaryBlue : Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: _page == page ? primaryBlue : borderColor,
+          const SizedBox(width: 10),
+          for (var page = 1; page <= _pageCount; page++)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: InkWell(
+                onTap: () => _changePage(page),
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  width: 42,
+                  height: 42,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: _page == page ? primaryBlue : Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: _page == page ? primaryBlue : borderColor,
+                    ),
                   ),
-                ),
-                child: Text(
-                  '$page',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: _page == page
-                        ? Colors.white
-                        : const Color(0xFF334155),
+                  child: Text(
+                    '$page',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: _page == page
+                          ? Colors.white
+                          : const Color(0xFF334155),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        const SizedBox(width: 10),
-        InkWell(
-          onTap: _page < _pageCount ? () => _changePage(_page + 1) : null,
-          borderRadius: BorderRadius.circular(20),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: borderColor),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Next',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+          const SizedBox(width: 10),
+          InkWell(
+            onTap: _page < _pageCount ? () => _changePage(_page + 1) : null,
+            borderRadius: BorderRadius.circular(20),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: borderColor),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Berikutnya',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: _page < _pageCount
+                          ? const Color(0xFF475569)
+                          : const Color(0xFFCBD5E1),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    Icons.chevron_right,
+                    size: 18,
                     color: _page < _pageCount
                         ? const Color(0xFF475569)
                         : const Color(0xFFCBD5E1),
                   ),
-                ),
-                const SizedBox(width: 4),
-                Icon(
-                  Icons.chevron_right,
-                  size: 18,
-                  color: _page < _pageCount
-                      ? const Color(0xFF475569)
-                      : const Color(0xFFCBD5E1),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -1137,7 +1158,7 @@ class _CarCard extends StatelessWidget {
                           const Icon(
                             Icons.directions_car_filled_outlined,
                             size: 52,
-                            color: Color(0xFF94A3B8),
+                            color: Color(0xFF64748B),
                           ),
                           const SizedBox(height: 6),
                           Text(
@@ -1166,7 +1187,7 @@ class _CarCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      '${rupiah(car.price)}/day',
+                      '${rupiah(car.price)}/hari',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 11,
@@ -1205,7 +1226,7 @@ class _CarCard extends StatelessWidget {
                       Expanded(
                         child: _spec(
                           Icons.group_outlined,
-                          '${car.seats} Seats',
+                          '${car.seats} Kursi',
                         ),
                       ),
                       Expanded(
@@ -1225,7 +1246,7 @@ class _CarCard extends StatelessWidget {
                       Expanded(
                         child: _spec(
                           Icons.inventory_2_outlined,
-                          'Stock: ${car.stock} Unit',
+                          'Stok: ${car.stock} unit',
                         ),
                       ),
                     ],
@@ -1248,9 +1269,9 @@ class _CarCard extends StatelessWidget {
                               ),
                             ),
                             const Text(
-                              'PER DAY',
+                              'PER HARI',
                               style: TextStyle(
-                                fontSize: 10,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w600,
                                 letterSpacing: 0.5,
                                 color: Color(0xFF64748B),
@@ -1277,7 +1298,7 @@ class _CarCard extends StatelessWidget {
                           ),
                         ),
                         child: const Text(
-                          'View Details',
+                          'Lihat Detail',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,

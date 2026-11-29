@@ -8,6 +8,7 @@ import 'car_catalog.dart' show CarCatalogPage;
 import 'detail_car.dart' show CarDetailPage;
 import 'payment_proof.dart' show PaymentProofPage;
 import 'payment_proof2.dart' show PaymentProofPage2;
+import 'responsive.dart';
 
 void main() {
   runApp(
@@ -21,7 +22,7 @@ void main() {
 const primaryColor = Color(0xFF155DFC);
 const backgroundColor = Color(0xFFF7F9FB);
 const borderColor = Color(0xFFE5E7EB);
-const mutedColor = Color(0xFF99A1AF);
+const mutedColor = Color(0xFF6A7282);
 
 class EmbimApp extends StatelessWidget {
   const EmbimApp({super.key});
@@ -31,6 +32,10 @@ class EmbimApp extends StatelessWidget {
     return MaterialApp(
       title: 'EMBIM',
       debugShowCheckedModeBanner: false,
+      // Wajib agar ukuran layar, orientasi, dan skala teks dari
+      // Device Preview benar-benar diterapkan ke aplikasi.
+      locale: DevicePreview.locale(context),
+      builder: DevicePreview.appBuilder,
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: primaryColor),
@@ -114,249 +119,254 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 28),
-      child: Column(
-        children: [
-          const Text(
-            'EMBIM',
-            style: TextStyle(
-              color: primaryColor,
-              fontSize: 30,
-              fontWeight: FontWeight.bold,
-              fontFamily: 'Inter',
+      child: KontenTengah(
+        maxWidth: 480,
+        child: Column(
+          children: [
+            const Text(
+              'EMBIM',
+              style: TextStyle(
+                color: primaryColor,
+                fontSize: 30,
+                fontWeight: FontWeight.bold,
+                fontFamily: 'Inter',
+              ),
             ),
-          ),
-          const SizedBox(height: 20),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: borderColor),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x10000000),
-                  offset: Offset(0, 2),
-                  blurRadius: 2,
-                ),
-              ],
-            ),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Text(
-                    'Login',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF182234),
-                      fontFamily: 'Inter',
-                    ),
+            const SizedBox(height: 20),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: borderColor),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x10000000),
+                    offset: Offset(0, 2),
+                    blurRadius: 2,
                   ),
-                  const SizedBox(height: 24),
-                  OutlinedButton(
-                    onPressed: () =>
-                        _showMessage('Login nomor telepon belum tersedia.'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color.fromARGB(255, 119, 255, 0),
-                      minimumSize: const Size.fromHeight(50),
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      side: const BorderSide(color: borderColor),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                ],
+              ),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text(
+                      'Masuk',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF182234),
+                        fontFamily: 'Inter',
                       ),
                     ),
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 20,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Padding(
-                              padding: const EdgeInsets.only(left: 6),
-                              child: Image.asset(
-                                'assets/whatsapp_icon.png',
-                                width: 20,
-                                height: 20,
+                    const SizedBox(height: 24),
+                    OutlinedButton(
+                      onPressed: () => _showMessage(
+                        'Masuk dengan nomor telepon belum tersedia.',
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: primaryColor,
+                        minimumSize: const Size.fromHeight(50),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        side: const BorderSide(color: borderColor),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 20,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 6),
+                                child: Image.asset(
+                                  'assets/whatsapp_icon.png',
+                                  width: 20,
+                                  height: 20,
+                                ),
                               ),
                             ),
-                          ),
-                          Transform.translate(
-                            offset: const Offset(6, 0),
-                            child: const Text(
-                              'Login with Phone Number',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: Color.fromRGBO(54, 65, 83, 1),
+                            Transform.translate(
+                              offset: const Offset(6, 0),
+                              child: const Text(
+                                'Masuk dengan Nomor Telepon',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color.fromRGBO(54, 65, 83, 1),
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 22),
-                  const Row(
-                    children: [
-                      Expanded(child: Divider(color: borderColor)),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16),
-                        child: Text(
-                          'OR',
-                          style: TextStyle(
+                    const SizedBox(height: 22),
+                    const Row(
+                      children: [
+                        Expanded(child: Divider(color: borderColor)),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16),
+                          child: Text(
+                            'ATAU',
+                            style: TextStyle(
+                              color: mutedColor,
+                              fontSize: 11,
+                              letterSpacing: 2,
+                            ),
+                          ),
+                        ),
+                        Expanded(child: Divider(color: borderColor)),
+                      ],
+                    ),
+                    const SizedBox(height: 22),
+                    const Text(
+                      'Alamat Email',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: Color.fromRGBO(54, 65, 83, 1),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const [AutofillHints.email],
+                      decoration: _decoration('Masukkan alamat email'),
+                      validator: (value) {
+                        final email = value?.trim() ?? '';
+                        if (email.isEmpty) return 'Email wajib diisi.';
+                        if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                            .hasMatch(email)) {
+                          return 'Masukkan email yang valid.';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 18),
+                    const Text(
+                      'Kata Sandi',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: Color.fromRGBO(54, 65, 83, 1),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _passwordController,
+                      obscureText: _hidePassword,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      textInputAction: TextInputAction.done,
+                      autofillHints: const [AutofillHints.password],
+                      onFieldSubmitted: (_) => _login(),
+                      decoration: _decoration(
+                        'Masukkan kata sandi',
+                        suffixIcon: IconButton(
+                          tooltip: _hidePassword
+                              ? 'Tampilkan kata sandi'
+                              : 'Sembunyikan kata sandi',
+                          onPressed: () =>
+                              setState(() => _hidePassword = !_hidePassword),
+                          icon: Icon(
+                            _hidePassword
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
                             color: mutedColor,
-                            fontSize: 11,
-                            letterSpacing: 2,
+                            size: 20,
                           ),
                         ),
                       ),
-                      Expanded(child: Divider(color: borderColor)),
-                    ],
-                  ),
-                  const SizedBox(height: 22),
-                  const Text(
-                    'Email Address',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: Color.fromRGBO(54, 65, 83, 1),
+                      validator: (value) => value == null || value.isEmpty
+                          ? 'Kata sandi wajib diisi.'
+                          : null,
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.email],
-                    decoration: _decoration('Enter your email address'),
-                    validator: (value) {
-                      final email = value?.trim() ?? '';
-                      if (email.isEmpty) return 'Email wajib diisi.';
-                      if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                          .hasMatch(email)) {
-                        return 'Masukkan email yang valid.';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 18),
-                  const Text(
-                    'Password',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: Color.fromRGBO(54, 65, 83, 1),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _passwordController,
-                    obscureText: _hidePassword,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    textInputAction: TextInputAction.done,
-                    autofillHints: const [AutofillHints.password],
-                    onFieldSubmitted: (_) => _login(),
-                    decoration: _decoration(
-                      'Enter your password',
-                      suffixIcon: IconButton(
-                        tooltip: _hidePassword
-                            ? 'Tampilkan password'
-                            : 'Sembunyikan password',
-                        onPressed: () =>
-                            setState(() => _hidePassword = !_hidePassword),
-                        icon: Icon(
-                          _hidePassword
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                          color: mutedColor,
-                          size: 20,
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () => _showMessage(
+                          'Atur ulang kata sandi belum tersedia.',
+                        ),
+                        child: const Text(
+                          'Lupa Kata Sandi?',
+                          style: TextStyle(
+                            color: Color.fromRGBO(21, 93, 252, 1),
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
-                    validator: (value) => value == null || value.isEmpty
-                        ? 'Password wajib diisi.'
-                        : null,
-                  ),
-                  const SizedBox(height: 12),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () =>
-                          _showMessage('Reset password belum tersedia.'),
+                    const SizedBox(height: 18),
+                    ElevatedButton(
+                      onPressed: _login,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color.fromRGBO(21, 93, 252, 1),
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(50),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
                       child: const Text(
-                        'Forgot Password?',
+                        'Masuk',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    TextButton(
+                      onPressed: () =>
+                          Navigator.of(context).pushNamed('/register'),
+                      child: const Text(
+                        'Buat Akun Baru',
                         style: TextStyle(
+                          decoration: TextDecoration.underline,
                           color: Color.fromRGBO(21, 93, 252, 1),
+                          decorationColor: Color.fromRGBO(21, 93, 252, 1),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 18),
-                  ElevatedButton(
-                    onPressed: _login,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color.fromRGBO(21, 93, 252, 1),
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size.fromHeight(50),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: const Text(
-                      'Login',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  TextButton(
-                    onPressed: () =>
-                        Navigator.of(context).pushNamed('/register'),
-                    child: const Text(
-                      'Create New Account',
-                      style: TextStyle(
-                        decoration: TextDecoration.underline,
-                        color: Color.fromRGBO(21, 93, 252, 1),
-                        decorationColor: Color.fromRGBO(21, 93, 252, 1),
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 44),
-          const Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: "By logging in, you agree to EMBIM's "),
-                TextSpan(
-                  text: 'Terms & Conditions',
-                  style: TextStyle(decoration: TextDecoration.underline),
-                ),
-                TextSpan(text: ',\n'),
-                TextSpan(
-                  text: 'Privacy Policy',
-                  style: TextStyle(decoration: TextDecoration.underline),
-                ),
-                TextSpan(text: ', and '),
-                TextSpan(
-                  text: 'Acceptable Use Policy',
-                  style: TextStyle(decoration: TextDecoration.underline),
-                ),
-                TextSpan(text: '.'),
-              ],
+            const SizedBox(height: 44),
+            const Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: 'Dengan masuk, Anda menyetujui '),
+                  TextSpan(
+                    text: 'Syarat & Ketentuan',
+                    style: TextStyle(decoration: TextDecoration.underline),
+                  ),
+                  TextSpan(text: ',\n'),
+                  TextSpan(
+                    text: 'Kebijakan Privasi',
+                    style: TextStyle(decoration: TextDecoration.underline),
+                  ),
+                  TextSpan(text: ', dan '),
+                  TextSpan(
+                    text: 'Kebijakan Penggunaan',
+                    style: TextStyle(decoration: TextDecoration.underline),
+                  ),
+                  TextSpan(text: ' EMBIM.'),
+                ],
+              ),
+              textAlign: TextAlign.center,
+              style: TextStyle(color: mutedColor, fontSize: 12, height: 1.6),
             ),
-            textAlign: TextAlign.center,
-            style: TextStyle(color: mutedColor, fontSize: 12, height: 1.6),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

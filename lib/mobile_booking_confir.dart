@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'payment_proof.dart';
+import 'responsive.dart';
 
 void main() {
   runApp(const BookingApp());
@@ -35,7 +36,7 @@ class BookingConfirmationPage extends StatefulWidget {
 class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
   static const blue = Color(0xFF2563EB);
   static const dark = Color(0xFF111827);
-  static const muted = Color(0xFF9CA3AF);
+  static const muted = Color(0xFF6B7280);
   static const border = Color(0xFFE5E7EB);
   static const fieldBackground = Color(0xFFF8FAFC);
 
@@ -56,7 +57,7 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
         ),
         titleSpacing: 0,
         title: const Text(
-          'Booking Form',
+          'Formulir Pemesanan',
           style: TextStyle(
             color: dark,
             fontSize: 16,
@@ -89,45 +90,51 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(4, 0, 4, 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Booking Confirmation',
-                    style: TextStyle(
-                      fontSize: 22,
-                      height: 1.35,
-                      fontWeight: FontWeight.w700,
-                      color: dark,
+        child: KontenTengah(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(4, 0, 4, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Konfirmasi Pemesanan',
+                      style: TextStyle(
+                        fontSize: 22,
+                        height: 1.35,
+                        fontWeight: FontWeight.w700,
+                        color: dark,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    'Lanjutkan pembayaran untuk menyelesaikan booking anda ',
-                    style: TextStyle(fontSize: 13, height: 1.55, color: muted),
-                  ),
-                ],
+                    SizedBox(height: 4),
+                    Text(
+                      'Lanjutkan pembayaran untuk menyelesaikan pemesanan Anda.',
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.55,
+                        color: muted,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            _vehicleCard(),
-            const SizedBox(height: 16),
-            _rentalDateCard(),
-            const SizedBox(height: 16),
-            _notesCard(),
-            const SizedBox(height: 16),
-            _identityCard(),
-            const SizedBox(height: 16),
-            _paymentCard(),
-            const SizedBox(height: 16),
-            _summaryCard(),
-            const SizedBox(height: 16),
-            _paymentInfo(),
-          ],
+              _vehicleCard(),
+              const SizedBox(height: 16),
+              _rentalDateCard(),
+              const SizedBox(height: 16),
+              _notesCard(),
+              const SizedBox(height: 16),
+              _identityCard(),
+              const SizedBox(height: 16),
+              _paymentCard(),
+              const SizedBox(height: 16),
+              _summaryCard(),
+              const SizedBox(height: 16),
+              _paymentInfo(),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: _bottomActions(),
@@ -161,7 +168,7 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
             title.toUpperCase(),
             style: const TextStyle(
               color: Color(0xFF4B5563),
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.1,
             ),
@@ -175,7 +182,7 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
 
   Widget _vehicleCard() {
     return _card(
-      title: 'Selected Vehicle',
+      title: 'Kendaraan Dipilih',
       child: Row(
         children: [
           ClipRRect(
@@ -212,7 +219,7 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
                 ),
                 SizedBox(height: 6),
                 Text(
-                  '2025 · Automatic · Electric',
+                  '2025 · Otomatis · Listrik',
                   style: TextStyle(color: muted, fontSize: 12),
                 ),
                 SizedBox(height: 8),
@@ -228,8 +235,8 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
                         ),
                       ),
                       TextSpan(
-                        text: ' / day',
-                        style: TextStyle(color: muted, fontSize: 11),
+                        text: ' / hari',
+                        style: TextStyle(color: muted, fontSize: 12),
                       ),
                     ],
                   ),
@@ -244,13 +251,13 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
 
   Widget _rentalDateCard() {
     return _card(
-      title: 'Rental Date Details',
+      title: 'Detail Tanggal Sewa',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _dateField(label: 'Pickup Date', value: '13 Mei 2026'),
+          _dateField(label: 'Tanggal Pengambilan', value: '13 Mei 2026'),
           const SizedBox(height: 16),
-          _dateField(label: 'Return Date', value: '15 Mei 2026'),
+          _dateField(label: 'Tanggal Pengembalian', value: '15 Mei 2026'),
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(14),
@@ -262,11 +269,11 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Rental Duration',
+                  'Durasi Sewa',
                   style: TextStyle(fontSize: 14, color: Color(0xFF475569)),
                 ),
                 Text(
-                  '3 days',
+                  '3 hari',
                   style: TextStyle(
                     fontSize: 14,
                     color: blue,
@@ -312,7 +319,7 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
 
   Widget _notesCard() {
     return _card(
-      title: 'Additional Notes',
+      title: 'Catatan Tambahan',
       child: TextFormField(
         minLines: 3,
         maxLines: 3,
@@ -340,14 +347,14 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
 
   Widget _identityCard() {
     return _card(
-      title: 'Identity Verification',
+      title: 'Verifikasi Identitas',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text(
-            "Upload foto selfie sambil memegang kartu identitas (KTP/SIM) "
-            "Pastikan tulisan kartu identitas dan muka "
-            "terlihat jelas.",
+            'Unggah swafoto sambil memegang kartu identitas (KTP/SIM). '
+            'Pastikan tulisan pada kartu identitas dan wajah Anda '
+            'terlihat jelas.',
             style: TextStyle(
               color: Color(0xFF6B7280),
               fontSize: 13,
@@ -375,7 +382,7 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
                     Icon(Icons.add_a_photo_outlined, color: blue, size: 30),
                     SizedBox(height: 12),
                     Text(
-                      'Click to upload photo',
+                      'Ketuk untuk mengunggah foto',
                       style: TextStyle(
                         color: dark,
                         fontSize: 13,
@@ -384,8 +391,8 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
                     ),
                     SizedBox(height: 6),
                     Text(
-                      'JPG, PNG, WebP · Max 5 MB',
-                      style: TextStyle(color: muted, fontSize: 11),
+                      'JPG, PNG, WebP · Maks. 5 MB',
+                      style: TextStyle(color: muted, fontSize: 12),
                     ),
                   ],
                 ),
@@ -400,9 +407,9 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
               SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'Your identity data is only used '
-                  'for verification purposes.',
-                  style: TextStyle(color: muted, fontSize: 11, height: 1.45),
+                  'Data identitas Anda hanya digunakan '
+                  'untuk keperluan verifikasi.',
+                  style: TextStyle(color: muted, fontSize: 12, height: 1.45),
                 ),
               ),
             ],
@@ -414,11 +421,11 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
 
   Widget _paymentCard() {
     return _card(
-      title: 'Payment Method',
+      title: 'Metode Pembayaran',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _fieldLabel('E-Wallet'),
+          _fieldLabel('Dompet Digital'),
           const SizedBox(height: 10),
           Row(
             children: [
@@ -452,7 +459,7 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
             ],
           ),
           const SizedBox(height: 20),
-          _fieldLabel('Bank Transfer'),
+          _fieldLabel('Transfer Bank'),
           const SizedBox(height: 10),
           Row(
             children: [
@@ -549,17 +556,17 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
 
   Widget _summaryCard() {
     return _card(
-      title: 'Order Summary',
+      title: 'Ringkasan Pesanan',
       child: Column(
         children: [
-          _summaryRow('Price per day', 'Rp 2.550.000'),
+          _summaryRow('Harga per hari', 'Rp 2.550.000'),
           const SizedBox(height: 14),
-          _summaryRow('Duration', '2 days'),
+          _summaryRow('Durasi', '2 hari'),
           const SizedBox(height: 14),
           _summaryRow(
-            'Service fee',
-            'Free',
-            valueColor: const Color(0xFF16A34A),
+            'Biaya layanan',
+            'Gratis',
+            valueColor: const Color(0xFF15803D),
           ),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 18),
@@ -569,7 +576,7 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Total Payment',
+                'Total Pembayaran',
                 style: TextStyle(
                   fontSize: 14,
                   color: dark,
@@ -627,13 +634,13 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
               Icon(
                 Icons.info_outline_rounded,
                 size: 15,
-                color: Color(0xFFD97706),
+                color: Color(0xFFB45309),
               ),
               SizedBox(width: 7),
               Text(
-                'Payment Info',
+                'Info Pembayaran',
                 style: TextStyle(
-                  color: Color(0xFFB45309),
+                  color: Color(0xFF92400E),
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -642,19 +649,19 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
           ),
           SizedBox(height: 8),
           Text(
-            'Status Booking akan dikonfirmasi setelah '
-            'bukti pembayaran diberikan',
+            'Status pemesanan akan dikonfirmasi setelah '
+            'bukti pembayaran dikirim.',
             style: TextStyle(
-              color: Color(0xFFD97706),
+              color: Color(0xFFB45309),
               fontSize: 12,
               height: 1.5,
             ),
           ),
           SizedBox(height: 6),
           Text(
-            'Intruksi pembayaran akan di kirim melalui email',
+            'Instruksi pembayaran akan dikirim melalui email.',
             style: TextStyle(
-              color: Color(0xFFD97706),
+              color: Color(0xFFB45309),
               fontSize: 12,
               height: 1.5,
             ),
@@ -672,47 +679,53 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
       ),
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                height: 48,
-                child: FilledButton(
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (context) => const PaymentProofPage(),
+        child: KontenTengah(
+          maxWidth: 712,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: 48,
+                  child: FilledButton(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (context) => const PaymentProofPage(),
+                        ),
+                      );
+                    },
+                    style: FilledButton.styleFrom(
+                      backgroundColor: blue,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
-                  );
-                },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: blue,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                    child: const Text(
+                      'Konfirmasi Pemesanan',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  child: const Text(
-                    'Confirm Booking',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                 ),
-              ),
-              const SizedBox(height: 6),
-              SizedBox(
-                height: 46,
-                child: TextButton(
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  child: const Text(
-                    'Cancel',
-                    style: TextStyle(color: Color(0xFF6B7280), fontSize: 14),
+                const SizedBox(height: 6),
+                SizedBox(
+                  height: 46,
+                  child: TextButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    child: const Text(
+                      'Batal',
+                      style: TextStyle(color: Color(0xFF6B7280), fontSize: 14),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -724,7 +737,7 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
       text,
       style: const TextStyle(
         color: Color(0xFF6B7280),
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: FontWeight.w500,
       ),
     );
