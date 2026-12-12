@@ -1,7 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
-import 'payment_proof.dart';
+import 'models/models.dart';
+import 'payment_proof.dart' show PaymentProofPage;
 import 'responsive.dart';
+import 'services/auth_service.dart';
+import 'services/draf_service.dart';
+import 'services/file_service.dart';
+import 'services/mobil_service.dart';
+import 'services/pemesanan_service.dart';
+import 'utils/format.dart';
+import 'widgets/status_view.dart';
 
 void main() {
   runApp(const BookingApp());
@@ -40,10 +50,166 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
   static const border = Color(0xFFE5E7EB);
   static const fieldBackground = Color(0xFFF8FAFC);
 
-  String selectedPayment = 'DANA';
+  final _drafService = const DrafService();
+  final _catatan = TextEditingController();
+  Timer? _jedaSimpan;
+
+  DrafPemesanan? _draf; // dari SQLite (internal)
+  List<MetodePembayaran> _metode = []; // dari MySQL (external)
+  BerkasGambar? _fotoIdentitas;
+  bool _memuat = true;
+  String? _error;
+
+  int? get _idMetodeDipilih => _draf?.idMetode;
+
+  @override
+  void initState() {
+    super.initState();
+    _muat();
+  }
+
+  @override
+  void dispose() {
+    _jedaSimpan?.cancel();
+    _catatan.dispose();
+    super.dispose();
+  }
+
+  // READ: draf dari SQLite dan metode pembayaran dari MySQL.
+  Future<void> _muat() async {
+    setState(() {
+      _memuat = true;
+      _error = null;
+    });
+    try {
+      final draf = await _drafService.aktif();
+      final metode = await const MobilService().daftarMetodePembayaran();
+      if (!mounted) return;
+      setState(() {
+        _draf = draf;
+        _metode = metode;
+        _catatan.text = draf?.catatan ?? '';
+      });
+      // Pilih metode pertama jika draf belum punya metode pembayaran.
+      if (draf != null && draf.idMetode == null && metode.isNotEmpty) {
+        await _ubahDraf(draf.copyWith(idMetode: metode.first.idMetode));
+      }
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _memuat = false);
+    }
+  }
+
+  // UPDATE (internal): pilihan metode & catatan disimpan ke draf SQLite.
+  Future<void> _ubahDraf(DrafPemesanan baru) async {
+    final hasil = await _drafService.ubah(baru);
+    if (mounted) setState(() => _draf = hasil);
+  }
+
+  void _catatanBerubah(String teks) {
+    _jedaSimpan?.cancel();
+    _jedaSimpan = Timer(const Duration(milliseconds: 600), () {
+      final draf = _draf;
+      if (draf != null) _ubahDraf(draf.copyWith(catatan: teks));
+    });
+  }
+
+  Future<void> _pilihFotoIdentitas() async {
+    try {
+      final foto = await const FileService().pilihGambar();
+      if (foto != null && mounted) setState(() => _fotoIdentitas = foto);
+    } catch (e) {
+      if (mounted) tampilkanPesan(context, e.toString(), gagal: true);
+    }
+  }
+
+  // CREATE (external): mengirim draf ke MySQL menjadi pemesanan baru.
+  Future<void> _konfirmasiPemesanan() async {
+    final draf = _draf;
+    if (draf == null) return;
+
+    // Pemesanan harus dimiliki akun yang sedang login.
+    if (!AuthService.instance.sudahLogin) {
+      tampilkanPesan(context, 'Silakan masuk terlebih dahulu.', gagal: true);
+      await Navigator.of(context).pushNamed('/login');
+      if (!mounted || !AuthService.instance.sudahLogin) return;
+    }
+    if (_fotoIdentitas == null) {
+      tampilkanPesan(context, 'Unggah foto verifikasi identitas dahulu.', gagal: true);
+      return;
+    }
+    if (_idMetodeDipilih == null) {
+      tampilkanPesan(context, 'Pilih metode pembayaran.', gagal: true);
+      return;
+    }
+
+    try {
+      final pemesanan = await denganLoading(
+        context,
+        () => const PemesananService().konfirmasi(
+          draf: draf.copyWith(catatan: _catatan.text),
+          pengguna: AuthService.instance.pengguna!,
+          idMetode: _idMetodeDipilih!,
+          fotoIdentitas: _fotoIdentitas,
+        ),
+      );
+      if (!mounted) return;
+      tampilkanPesan(context, 'Pemesanan ${pemesanan.nomor} berhasil dibuat.');
+      // Halaman draf ditutup supaya tidak bisa kembali ke formulir lama.
+      await Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(
+          builder: (context) =>
+              PaymentProofPage(idPemesanan: pemesanan.idPemesanan),
+        ),
+        (route) => route.isFirst,
+      );
+    } catch (e) {
+      if (mounted) tampilkanPesan(context, e.toString(), gagal: true);
+    }
+  }
+
+  // DELETE (internal): membatalkan dan menghapus draf pemesanan.
+  Future<void> _batal() async {
+    final draf = _draf;
+    if (draf == null) {
+      Navigator.of(context).maybePop();
+      return;
+    }
+    final yakin = await tanyaKonfirmasi(
+      context,
+      judul: 'Batalkan pemesanan?',
+      isi: 'Draf pemesanan ${draf.mobil.nama} akan dihapus dari perangkat ini.',
+      labelYa: 'Ya, Hapus Draf',
+      labelTidak: 'Kembali',
+    );
+    if (!yakin) return;
+    await _drafService.hapus(draf);
+    if (!mounted) return;
+    tampilkanPesan(context, 'Draf pemesanan dihapus.');
+    Navigator.of(context).popUntil((route) => route.isFirst);
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (_memuat || _error != null || _draf == null) {
+      return Scaffold(
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          title: const Text('Formulir Pemesanan'),
+        ),
+        body: Center(
+          child: _memuat
+              ? const LoadingView()
+              : _error != null
+              ? ErrorView(pesan: _error!, onCobaLagi: _muat)
+              : const EmptyView(
+                  pesan: 'Tidak ada draf pemesanan. Pilih mobil dulu dari katalog.',
+                  icon: Icons.directions_car_outlined,
+                ),
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -188,7 +354,7 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: Image.asset(
-              'assets/images/fortuner.png',
+              _draf!.mobil.gambar,
               width: 96,
               height: 72,
               fit: BoxFit.cover,
@@ -205,36 +371,37 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
             ),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Toyota Fortuner',
-                  style: TextStyle(
+                  _draf!.mobil.nama,
+                  style: const TextStyle(
                     color: dark,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                SizedBox(height: 6),
+                const SizedBox(height: 6),
                 Text(
-                  '2025 · Otomatis · Listrik',
-                  style: TextStyle(color: muted, fontSize: 12),
+                  '${_draf!.mobil.tahun} · ${_draf!.mobil.transmisi} · '
+                  '${_draf!.mobil.bahanBakar} · ${_draf!.mobil.noPelat}',
+                  style: const TextStyle(color: muted, fontSize: 12),
                 ),
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 Text.rich(
                   TextSpan(
                     children: [
                       TextSpan(
-                        text: 'Rp 950.000',
-                        style: TextStyle(
+                        text: formatRupiah(_draf!.mobil.hargaPerHari),
+                        style: const TextStyle(
                           color: blue,
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      TextSpan(
+                      const TextSpan(
                         text: ' / hari',
                         style: TextStyle(color: muted, fontSize: 12),
                       ),
@@ -255,9 +422,15 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _dateField(label: 'Tanggal Pengambilan', value: '13 Mei 2026'),
+          _dateField(
+            label: 'Tanggal Pengambilan',
+            value: formatTanggal(_draf!.tanggalAmbil),
+          ),
           const SizedBox(height: 16),
-          _dateField(label: 'Tanggal Pengembalian', value: '15 Mei 2026'),
+          _dateField(
+            label: 'Tanggal Pengembalian',
+            value: formatTanggal(_draf!.tanggalKembali),
+          ),
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(14),
@@ -265,16 +438,16 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
               color: const Color(0xFFEFF6FF),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Row(
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                const Text(
                   'Durasi Sewa',
                   style: TextStyle(fontSize: 14, color: Color(0xFF475569)),
                 ),
                 Text(
-                  '3 hari',
-                  style: TextStyle(
+                  '${_draf!.hitungDurasi()} hari',
+                  style: const TextStyle(
                     fontSize: 14,
                     color: blue,
                     fontWeight: FontWeight.w700,
@@ -321,6 +494,9 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
     return _card(
       title: 'Catatan Tambahan',
       child: TextFormField(
+        controller: _catatan,
+        onChanged: _catatanBerubah,
+        maxLength: 300,
         minLines: 3,
         maxLines: 3,
         style: const TextStyle(
@@ -362,9 +538,19 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
             ),
           ),
           const SizedBox(height: 14),
-          ClipRRect(
+          InkWell(
+            onTap: _pilihFotoIdentitas,
             borderRadius: BorderRadius.circular(8),
-            child: Image.asset(
+            child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: _fotoIdentitas != null
+                ? Image.memory(
+                    _fotoIdentitas!.bytes,
+                    height: 166,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  )
+                : Image.asset(
               'assets/images/identity_verification.jpg',
               height: 166,
               width: double.infinity,
@@ -398,7 +584,33 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
                 ),
               ),
             ),
+            ),
           ),
+          if (_fotoIdentitas != null) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const Icon(Icons.check_circle, size: 16, color: Color(0xFF15803D)),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    _fotoIdentitas!.nama,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12, color: dark),
+                  ),
+                ),
+                TextButton(
+                  onPressed: _pilihFotoIdentitas,
+                  child: const Text('Ganti'),
+                ),
+                TextButton(
+                  onPressed: () => setState(() => _fotoIdentitas = null),
+                  style: TextButton.styleFrom(foregroundColor: Colors.red),
+                  child: const Text('Hapus'),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 12),
           const Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -420,6 +632,27 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
   }
 
   Widget _paymentCard() {
+    // Metode dikelompokkan berdasarkan jenis (kolom `jenis` di MySQL).
+    final dompet = _metode.whereType<DompetDigital>().toList();
+    final bank = _metode.whereType<TransferBank>().toList();
+
+    Widget grid(List<MetodePembayaran> daftar, int kolom) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final lebar =
+              ((constraints.maxWidth - 8 * (kolom - 1)) / kolom).floorToDouble();
+          return Wrap(
+            spacing: 8,
+            runSpacing: 10,
+            children: [
+              for (final m in daftar)
+                SizedBox(width: lebar, child: _paymentOption(m)),
+            ],
+          );
+        },
+      );
+    }
+
     return _card(
       title: 'Metode Pembayaran',
       child: Column(
@@ -427,100 +660,21 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
         children: [
           _fieldLabel('Dompet Digital'),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _paymentOption(
-                  'GoPay',
-                  'assets/images/payment_method/gopay.jpg',
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _paymentOption(
-                  'OVO',
-                  'assets/images/payment_method/ovo.jpg',
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _paymentOption(
-                  'DANA',
-                  'assets/images/payment_method/dana.jpg',
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _paymentOption(
-                  'Shopeepay',
-                  'assets/images/payment_method/shopee-pay.jpg',
-                ),
-              ),
-            ],
-          ),
+          grid(dompet, 4),
           const SizedBox(height: 20),
           _fieldLabel('Transfer Bank'),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _paymentOption(
-                  'BCA',
-                  'assets/images/payment_method/bca.png',
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _paymentOption(
-                  'Mandiri',
-                  'assets/images/payment_method/mandiri.png',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _paymentOption(
-                  'BNI',
-                  'assets/images/payment_method/bni.png',
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _paymentOption(
-                  'BRI',
-                  'assets/images/payment_method/bri.png',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _paymentOption(
-                  'Seabank',
-                  'assets/images/payment_method/seabank.png',
-                ),
-              ),
-              const SizedBox(width: 10),
-              const Expanded(child: SizedBox()),
-            ],
-          ),
+          grid(bank, 2),
         ],
       ),
     );
   }
 
-  Widget _paymentOption(String name, String imagePath) {
-    final selected = selectedPayment == name;
+  Widget _paymentOption(MetodePembayaran metode) {
+    final selected = _idMetodeDipilih == metode.idMetode;
 
     return InkWell(
-      onTap: () {
-        setState(() => selectedPayment = name);
-      },
+      onTap: () => _ubahDraf(_draf!.copyWith(idMetode: metode.idMetode)),
       borderRadius: BorderRadius.circular(8),
       child: Container(
         height: 84,
@@ -539,11 +693,11 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
             SizedBox(
               height: 38,
               width: double.infinity,
-              child: Image.asset(imagePath, fit: BoxFit.contain),
+              child: Image.asset(metode.logo, fit: BoxFit.contain),
             ),
             const SizedBox(height: 4),
             Text(
-              name,
+              metode.namaMetode,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 12, color: Color(0xFF4B5563)),
@@ -559,9 +713,9 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
       title: 'Ringkasan Pesanan',
       child: Column(
         children: [
-          _summaryRow('Harga per hari', 'Rp 2.550.000'),
+          _summaryRow('Harga per hari', formatRupiah(_draf!.mobil.hargaPerHari)),
           const SizedBox(height: 14),
-          _summaryRow('Durasi', '2 hari'),
+          _summaryRow('Durasi', '${_draf!.hitungDurasi()} hari'),
           const SizedBox(height: 14),
           _summaryRow(
             'Biaya layanan',
@@ -572,10 +726,10 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
             padding: EdgeInsets.symmetric(vertical: 18),
             child: Divider(height: 1, color: border),
           ),
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              const Text(
                 'Total Pembayaran',
                 style: TextStyle(
                   fontSize: 14,
@@ -584,8 +738,8 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
                 ),
               ),
               Text(
-                'Rp 2.550.000',
-                style: TextStyle(
+                formatRupiah(_draf!.hitungTotal()),
+                style: const TextStyle(
                   fontSize: 20,
                   color: blue,
                   fontWeight: FontWeight.w800,
@@ -690,13 +844,7 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
                 SizedBox(
                   height: 48,
                   child: FilledButton(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (context) => const PaymentProofPage(),
-                        ),
-                      );
-                    },
+                    onPressed: _konfirmasiPemesanan,
                     style: FilledButton.styleFrom(
                       backgroundColor: blue,
                       foregroundColor: Colors.white,
@@ -717,7 +865,7 @@ class _BookingConfirmationPageState extends State<BookingConfirmationPage> {
                 SizedBox(
                   height: 46,
                   child: TextButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
+                    onPressed: _batal,
                     child: const Text(
                       'Batal',
                       style: TextStyle(color: Color(0xFF6B7280), fontSize: 14),

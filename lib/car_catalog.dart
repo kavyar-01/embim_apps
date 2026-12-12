@@ -2,9 +2,14 @@ import 'package:device_preview/device_preview.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'detail_car.dart' show CarDetailPage;
 import 'landing_page.dart' show EmbimBottomNavBar;
+import 'models/katalog_mobil.dart';
+import 'models/mobil.dart';
 import 'my_bookings_page.dart' show MyBookingsPage;
 import 'responsive.dart';
+import 'services/auth_service.dart';
+import 'widgets/status_view.dart';
 
 void main() {
   runApp(
@@ -54,178 +59,21 @@ String rupiah(int value) {
   return 'Rp $formatted';
 }
 
-// ===== MODEL DAN DATA CONTOH =====
-
-class Car {
-  final String name;
-  final int year;
-  final int seats;
-  final String fuel;
-  final String transmission;
-  final int stock;
-  final int price;
-  final String image;
-  final int? plateLastDigit;
-
-  const Car({
-    required this.name,
-    required this.year,
-    required this.seats,
-    required this.fuel,
-    required this.transmission,
-    required this.stock,
-    required this.price,
-    required this.image,
-    this.plateLastDigit,
-  });
-}
-
-const sampleCars = <Car>[
-  Car(
-    name: 'Toyota Fortuner',
-    year: 2022,
-    seats: 7,
-    fuel: 'Diesel',
-    transmission: 'Otomatis',
-    stock: 1,
-    price: 750000,
-    image: 'assets/images/cars/fortuner.jpg',
-    plateLastDigit: 2,
-  ),
-  Car(
-    name: 'Toyota Avanza',
-    year: 2023,
-    seats: 7,
-    fuel: 'Bensin',
-    transmission: 'Otomatis',
-    stock: 2,
-    price: 350000,
-    image: 'assets/images/cars/avanza.jpg',
-    plateLastDigit: 4,
-  ),
-  Car(
-    name: 'Honda Brio',
-    year: 2023,
-    seats: 5,
-    fuel: 'Bensin',
-    transmission: 'Otomatis',
-    stock: 4,
-    price: 300000,
-    image: 'assets/images/cars/brio.jpg',
-    plateLastDigit: 7,
-  ),
-  Car(
-    name: 'Mitsubishi Xpander',
-    year: 2023,
-    seats: 7,
-    fuel: 'Bensin',
-    transmission: 'Otomatis',
-    stock: 2,
-    price: 450000,
-    image: 'assets/images/cars/xpander.jpg',
-    plateLastDigit: 8,
-  ),
-  Car(
-    name: 'Toyota Innova',
-    year: 2022,
-    seats: 8,
-    fuel: 'Diesel',
-    transmission: 'Manual',
-    stock: 1,
-    price: 500000,
-    image: 'assets/images/cars/innova.jpg',
-    plateLastDigit: 1,
-  ),
-  Car(
-    name: 'Honda HR-V',
-    year: 2023,
-    seats: 5,
-    fuel: 'Bensin',
-    transmission: 'Otomatis',
-    stock: 2,
-    price: 550000,
-    image: 'assets/images/cars/hrv.jpg',
-    plateLastDigit: 3,
-  ),
-  Car(
-    name: 'Suzuki Ertiga',
-    year: 2023,
-    seats: 7,
-    fuel: 'Bensin',
-    transmission: 'Manual',
-    stock: 3,
-    price: 320000,
-    image: 'assets/images/cars/ertiga.jpg',
-    plateLastDigit: 6,
-  ),
-  Car(
-    name: 'Hyundai Stargazer',
-    year: 2023,
-    seats: 7,
-    fuel: 'Bensin',
-    transmission: 'Otomatis',
-    stock: 2,
-    price: 380000,
-    image: 'assets/images/cars/stargazer.jpg',
-    plateLastDigit: 5,
-  ),
-  Car(
-    name: 'Toyota Fortuner',
-    year: 2022,
-    seats: 7,
-    fuel: 'Diesel',
-    transmission: 'Otomatis',
-    stock: 1,
-    price: 800000,
-    image: 'assets/images/cars/fortuner.jpg',
-    plateLastDigit: 9,
-  ),
-  Car(
-    name: 'Mitsubishi Pajero',
-    year: 2023,
-    seats: 7,
-    fuel: 'Diesel',
-    transmission: 'Otomatis',
-    stock: 1,
-    price: 850000,
-    image: 'assets/images/cars/pajero.jpg',
-    plateLastDigit: 0,
-  ),
-  Car(
-    name: 'Wuling Air EV',
-    year: 2023,
-    seats: 4,
-    fuel: 'Listrik',
-    transmission: 'Otomatis',
-    stock: 2,
-    price: 300000,
-    image: 'assets/images/cars/airev.jpg',
-    plateLastDigit: 2,
-  ),
-  Car(
-    name: 'Hyundai Ioniq 5',
-    year: 2023,
-    seats: 5,
-    fuel: 'Listrik',
-    transmission: 'Otomatis',
-    stock: 1,
-    price: 950000,
-    image: 'assets/images/cars/ioniq5.jpg',
-    plateLastDigit: 4,
-  ),
-];
+// ===== MODEL =====
+// Data mobil memakai kelas Mobil (lib/models/mobil.dart) yang dibaca dari
+// tabel `mobil` MySQL. Car dipertahankan sebagai nama lain agar kode lama
+// yang memakai tipe Car tetap berjalan.
+typedef Car = Mobil;
 
 // ===== HALAMAN CAR CATALOG =====
 
 class CarCatalogPage extends StatefulWidget {
-  final List<Car> cars;
   final ValueChanged<Car>? onViewDetails;
   final ValueChanged<int>? onBottomNavigation;
   final ValueChanged<String>? onHeaderNavigation;
 
   const CarCatalogPage({
     super.key,
-    this.cars = sampleCars,
     this.onViewDetails,
     this.onBottomNavigation,
     this.onHeaderNavigation,
@@ -248,7 +96,11 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
 
   String _activeHeaderNav = 'Cari Mobil';
 
+  // Kelas KatalogMobil (class diagram) menyimpan filter dan hasil pencarian.
+  final _katalog = KatalogMobil();
   List<Car> _results = [];
+  bool _memuat = true;
+  String? _error;
   int _page = 1;
   static const _pageSize = 6;
 
@@ -261,15 +113,7 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
   @override
   void initState() {
     super.initState();
-    _results = List.of(widget.cars);
-  }
-
-  @override
-  void didUpdateWidget(covariant CarCatalogPage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.cars != widget.cars) {
-      _applyFilters(notify: false);
-    }
+    _applyFilters();
   }
 
   @override
@@ -284,52 +128,41 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
   int? _parsePrice(String text) =>
       int.tryParse(text.replaceAll(RegExp(r'[^0-9]'), ''));
 
-  void _applyFilters({bool notify = true}) {
+  // READ (external): mencari mobil di MySQL sesuai kata kunci dan filter.
+  // Penyaringan dilakukan oleh query SQL di server (WHERE ... AND ...).
+  Future<void> _applyFilters() async {
     final min = _parsePrice(_minPrice.text);
     final max = _parsePrice(_maxPrice.text);
 
     if (min != null && max != null && min > max) {
-      if (notify) {
-        _message('Harga minimum tidak boleh melebihi harga maksimum.');
-      }
+      _message('Harga minimum tidak boleh melebihi harga maksimum.');
       return;
     }
 
-    final query = _query.text.trim().toLowerCase();
-    final seats = int.tryParse(_capacity.split(' ').first);
+    _katalog
+      ..kataKunci = _query.text
+      ..filterBahanBakar = _fuel
+      ..filterTransmisi = _transmission
+      ..filterKursi = _capacity
+      ..filterPelat = _plate
+      ..hargaMin = min
+      ..hargaMax = max;
 
-    final results = widget.cars.where((car) {
-      final searchable =
-          '${car.name} ${car.year} ${car.fuel} ${car.transmission}'
-              .toLowerCase();
-
-      if (!searchable.contains(query)) return false;
-      if (_fuel != 'Semua' && car.fuel != _fuel) return false;
-      if (_transmission != 'Semua' && car.transmission != _transmission) {
-        return false;
-      }
-      if (seats != null && car.seats != seats) return false;
-      if (min != null && car.price < min) return false;
-      if (max != null && car.price > max) return false;
-
-      if (_plate != 'Semua') {
-        final digit = car.plateLastDigit;
-        if (digit == null) return false;
-        if (_plate == 'Ganjil' && digit.isEven) return false;
-        if (_plate == 'Genap' && digit.isOdd) return false;
-      }
-      return true;
-    }).toList();
-
-    void update() {
-      _results = results;
-      _page = 1;
-    }
-
-    if (notify) {
-      setState(update);
-    } else {
-      update();
+    setState(() {
+      _memuat = true;
+      _error = null;
+    });
+    try {
+      final hasil = await _katalog.cariMobil();
+      if (!mounted) return;
+      setState(() {
+        _results = hasil;
+        _page = 1;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _memuat = false);
     }
   }
 
@@ -343,9 +176,21 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
       _transmission = 'Semua';
       _capacity = 'Semua';
       _plate = 'Semua';
-      _results = List.of(widget.cars);
-      _page = 1;
     });
+    _applyFilters();
+  }
+
+  // Membuka halaman detail sesuai mobil yang diketuk.
+  void _lihatDetail(Car car) {
+    if (widget.onViewDetails != null) {
+      widget.onViewDetails!(car);
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => CarDetailPage(idMobil: car.idMobil),
+      ),
+    );
   }
 
   void _message(String text) {
@@ -504,7 +349,11 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
                         ),
                       ),
                       const SizedBox(height: 14),
-                      if (_results.isEmpty)
+                      if (_memuat)
+                        const LoadingView(pesan: 'Mencari mobil di database...')
+                      else if (_error != null)
+                        ErrorView(pesan: _error!, onCobaLagi: _applyFilters)
+                      else if (_results.isEmpty)
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 40),
                           child: Text(
@@ -514,25 +363,17 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
                           ),
                         ),
                       // 1 kolom di ponsel, 2–3 kolom di tablet
-                      GridResponsif(
-                        lebarMinKartu: 300,
-                        children: [
-                          for (final (index, car) in _visibleCars.indexed)
-                            _CarCard(
-                              car: car,
-                              onTap: () {
-                                if (index == 0) {
-                                  Navigator.of(context)
-                                      .pushNamed('/detail_car');
-                                } else if (widget.onViewDetails != null) {
-                                  widget.onViewDetails!(car);
-                                } else {
-                                  _message('Detail ${car.name} dipilih.');
-                                }
-                              },
-                            ),
-                        ],
-                      ),
+                      if (!_memuat && _error == null)
+                        GridResponsif(
+                          lebarMinKartu: 300,
+                          children: [
+                            for (final car in _visibleCars)
+                              _CarCard(
+                                car: car,
+                                onTap: () => _lihatDetail(car),
+                              ),
+                          ],
+                        ),
                       const SizedBox(height: 24),
                       _pagination(),
                       const SizedBox(height: 24),
@@ -583,7 +424,7 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
                           'EMBIM',
                           style: TextStyle(
                             fontSize: 22,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                             letterSpacing: 1.0,
                             foreground: Paint()
                               ..style = PaintingStyle.stroke
@@ -595,7 +436,7 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
                           'EMBIM',
                           style: TextStyle(
                             fontSize: 22,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                             letterSpacing: 1.0,
                             color: primaryBlue,
                           ),
@@ -604,98 +445,62 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
                     ),
                   ),
                 ),
-                InkWell(
-                  onTap: () => _headerAction('Masuk'),
-                  borderRadius: BorderRadius.circular(20),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: borderColor),
-                    ),
-                    child: const Text(
-                      'Masuk',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF334155),
-                      ),
-                    ),
-                  ),
+                ValueListenableBuilder(
+                  valueListenable: AuthService.instance.penggunaAktif,
+                  builder: (context, akun, _) => akun == null
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            InkWell(
+                              onTap: () => _headerAction('Masuk'),
+                              borderRadius: BorderRadius.circular(20),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: borderColor),
+                                ),
+                                child: const Text(
+                                  'Masuk',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF334155),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            InkWell(
+                              onTap: () => _headerAction('Daftar'),
+                              borderRadius: BorderRadius.circular(20),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 18,
+                                  vertical: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: primaryBlue,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: const Text(
+                                  'Daftar',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      : const SizedBox.shrink(),
                 ),
-                const SizedBox(width: 8),
-                InkWell(
-                  onTap: () => _headerAction('Daftar'),
-                  borderRadius: BorderRadius.circular(20),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: primaryBlue,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text(
-                      'Daftar',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final label in [
-                  'Beranda',
-                  'Cari Mobil',
-                  'Pesanan Saya',
-                  'Hubungi Kami',
-                ])
-                  InkWell(
-                    onTap: () => _headerAction(label),
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _activeHeaderNav == label
-                            ? const Color(0xFFEFF6FF)
-                            : Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: _activeHeaderNav == label
-                              ? const Color(0xFFDBEAFE)
-                              : borderColor,
-                        ),
-                      ),
-                      child: Text(
-                        label,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: _activeHeaderNav == label
-                              ? FontWeight.w600
-                              : FontWeight.w500,
-                          color: _activeHeaderNav == label
-                              ? primaryBlue
-                              : const Color(0xFF334155),
-                        ),
-                      ),
-                    ),
-                  ),
               ],
             ),
           ],
@@ -715,34 +520,6 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              const Icon(Icons.tune, size: 18, color: primaryBlue),
-              const SizedBox(width: 8),
-              const Expanded(
-                child: Text(
-                  'Filter',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF0F172A),
-                  ),
-                ),
-              ),
-              GestureDetector(
-                onTap: _reset,
-                child: const Text(
-                  'Atur Ulang',
-                  style: TextStyle(
-                    color: primaryBlue,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
           TextField(
             controller: _query,
             onSubmitted: (_) => _applyFilters(),
@@ -778,162 +555,349 @@ class _CarCatalogPageState extends State<CarCatalogPage> {
               ),
             ),
           ),
-          _choices(
-            'BAHAN BAKAR',
-            ['Semua', 'Diesel', 'Hibrida', 'Bensin', 'Listrik'],
-            _fuel,
-            (value) => setState(() => _fuel = value),
-          ),
-          _choices(
-            'TRANSMISI',
-            ['Semua', 'Otomatis', 'Manual'],
-            _transmission,
-            (value) => setState(() => _transmission = value),
-          ),
-          _choices(
-            'KAPASITAS',
-            ['Semua', '5 Kursi', '7 Kursi', '8 Kursi'],
-            _capacity,
-            (value) => setState(() => _capacity = value),
-          ),
-          _choices(
-            'PELAT',
-            ['Semua', 'Ganjil', 'Genap'],
-            _plate,
-            (value) => setState(() => _plate = value),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'RENTANG HARGA / HARI',
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.5,
-              color: Color(0xFF64748B),
-            ),
-          ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
-                child: TextField(
-                  controller: _minPrice,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    prefixIcon: const Padding(
-                      padding: EdgeInsets.only(left: 12, right: 6),
-                      child: Text(
-                        'Rp',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xFF64748B),
-                        ),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _quickFilterChip(
+                        'Diesel',
+                        _fuel == 'Diesel',
+                        () => _toggleQuickFilter('fuel', 'Diesel'),
                       ),
-                    ),
-                    prefixIconConstraints: const BoxConstraints(
-                      minWidth: 0,
-                      minHeight: 0,
-                    ),
-                    hintText: 'Harga min.',
-                    hintStyle: const TextStyle(
-                      fontSize: 13,
-                      color: Color(0xFF64748B),
-                    ),
-                    fillColor: const Color(0xFFF8FAFC),
-                    filled: true,
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 12,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: borderColor),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: borderColor),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: primaryBlue),
-                    ),
+                      _quickFilterChip(
+                        'Hybrid',
+                        _fuel == 'Hybrid',
+                        () => _toggleQuickFilter('fuel', 'Hybrid'),
+                      ),
+                      _quickFilterChip(
+                        'Bensin',
+                        _fuel == 'Bensin',
+                        () => _toggleQuickFilter('fuel', 'Bensin'),
+                      ),
+                      _quickFilterChip(
+                        'Listrik',
+                        _fuel == 'Listrik',
+                        () => _toggleQuickFilter('fuel', 'Listrik'),
+                      ),
+                      _quickFilterChip(
+                        'Otomatis',
+                        _transmission == 'Otomatis',
+                        () => _toggleQuickFilter('transmission', 'Otomatis'),
+                      ),
+                      _quickFilterChip(
+                        'Manual',
+                        _transmission == 'Manual',
+                        () => _toggleQuickFilter('transmission', 'Manual'),
+                      ),
+                      _quickFilterChip(
+                        '5 Kursi',
+                        _capacity == '5 Kursi',
+                        () => _toggleQuickFilter('capacity', '5 Kursi'),
+                      ),
+                      _quickFilterChip(
+                        '7 Kursi',
+                        _capacity == '7 Kursi',
+                        () => _toggleQuickFilter('capacity', '7 Kursi'),
+                      ),
+                      _quickFilterChip(
+                        '8 Kursi',
+                        _capacity == '8 Kursi',
+                        () => _toggleQuickFilter('capacity', '8 Kursi'),
+                      ),
+                      _quickFilterChip(
+                        'Ganjil',
+                        _plate == 'Ganjil',
+                        () => _toggleQuickFilter('plate', 'Ganjil'),
+                      ),
+                      _quickFilterChip(
+                        'Genap',
+                        _plate == 'Genap',
+                        () => _toggleQuickFilter('plate', 'Genap'),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: TextField(
-                  controller: _maxPrice,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    prefixIcon: const Padding(
-                      padding: EdgeInsets.only(left: 12, right: 6),
-                      child: Text(
-                        'Rp',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xFF64748B),
-                        ),
-                      ),
-                    ),
-                    prefixIconConstraints: const BoxConstraints(
-                      minWidth: 0,
-                      minHeight: 0,
-                    ),
-                    hintText: 'Harga maks.',
-                    hintStyle: const TextStyle(
-                      fontSize: 13,
-                      color: Color(0xFF64748B),
-                    ),
-                    fillColor: const Color(0xFFF8FAFC),
-                    filled: true,
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 12,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: borderColor),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: borderColor),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: primaryBlue),
-                    ),
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
+                onPressed: _showAllFilters,
+                icon: const Icon(Icons.tune, size: 18),
+                label: const Text('Filter'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: primaryBlue,
+                  side: const BorderSide(color: borderColor),
+                  minimumSize: const Size(0, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            height: 44,
-            child: ElevatedButton(
-              onPressed: () => _applyFilters(),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: primaryBlue,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: _reset,
+              style: TextButton.styleFrom(
+                foregroundColor: const Color(0xFFDC2626),
+                alignment: Alignment.centerLeft,
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(0, 32),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: const Text(
-                'Cari',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-              ),
+              child: const Text('Hapus Filter'),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _quickFilterChip(String label, bool selected, VoidCallback onTap) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: FilterChip(
+        label: Text(label),
+        selected: selected,
+        showCheckmark: false,
+        onSelected: (_) => onTap(),
+        selectedColor: const Color(0xFFEFF6FF),
+        side: BorderSide(
+          color: selected ? const Color(0xFFBFDBFE) : borderColor,
+        ),
+        labelStyle: TextStyle(
+          color: selected ? primaryBlue : const Color(0xFF334155),
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        visualDensity: VisualDensity.compact,
+      ),
+    );
+  }
+
+  void _toggleQuickFilter(String category, String value) {
+    setState(() {
+      switch (category) {
+        case 'fuel':
+          _fuel = _fuel == value ? 'Semua' : value;
+        case 'transmission':
+          _transmission = _transmission == value ? 'Semua' : value;
+        case 'capacity':
+          _capacity = _capacity == value ? 'Semua' : value;
+        case 'plate':
+          _plate = _plate == value ? 'Semua' : value;
+      }
+    });
+    _applyFilters();
+  }
+
+  Future<void> _showAllFilters() async {
+    var fuel = _fuel;
+    var transmission = _transmission;
+    var capacity = _capacity;
+    var plate = _plate;
+    final minPrice = TextEditingController(text: _minPrice.text);
+    final maxPrice = TextEditingController(text: _maxPrice.text);
+
+    try {
+      final apply = await showModalBottomSheet<bool>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        backgroundColor: Colors.white,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        ),
+        builder: (sheetContext) => StatefulBuilder(
+          builder: (context, setSheetState) => Padding(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              20,
+              16,
+              MediaQuery.viewInsetsOf(context).bottom + 16,
+            ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'Filter Mobil',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF0F172A),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _choices(
+                            'BAHAN BAKAR',
+                            ['Semua', 'Diesel', 'Hybrid', 'Bensin', 'Listrik'],
+                            fuel,
+                            (value) => setSheetState(() => fuel = value),
+                          ),
+                          _choices(
+                            'TRANSMISI',
+                            ['Semua', 'Otomatis', 'Manual'],
+                            transmission,
+                            (value) =>
+                                setSheetState(() => transmission = value),
+                          ),
+                          _choices(
+                            'KAPASITAS',
+                            ['Semua', '5 Kursi', '7 Kursi', '8 Kursi'],
+                            capacity,
+                            (value) => setSheetState(() => capacity = value),
+                          ),
+                          _choices(
+                            'PELAT',
+                            ['Semua', 'Ganjil', 'Genap'],
+                            plate,
+                            (value) => setSheetState(() => plate = value),
+                          ),
+                          const Padding(
+                            padding: EdgeInsets.only(top: 14),
+                            child: Text(
+                              'RENTANG HARGA / HARI',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.5,
+                                color: Color(0xFF64748B),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          _priceRangeFields(minPrice, maxPrice),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () {
+                            _reset();
+                            Navigator.of(sheetContext).pop();
+                          },
+                          child: const Text('Atur Ulang'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () =>
+                              Navigator.of(sheetContext).pop(true),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: primaryBlue,
+                            foregroundColor: Colors.white,
+                          ),
+                          child: const Text('Terapkan'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      if (apply == true && mounted) {
+        setState(() {
+          _fuel = fuel;
+          _transmission = transmission;
+          _capacity = capacity;
+          _plate = plate;
+        });
+        _minPrice.text = minPrice.text;
+        _maxPrice.text = maxPrice.text;
+        await _applyFilters();
+      }
+    } finally {
+      minPrice.dispose();
+      maxPrice.dispose();
+    }
+  }
+
+  Widget _priceRangeFields(
+    TextEditingController minPrice,
+    TextEditingController maxPrice,
+  ) {
+    Widget field(TextEditingController controller, String hint) {
+      return Expanded(
+        child: TextField(
+          controller: controller,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            prefixIcon: const Padding(
+              padding: EdgeInsets.only(left: 12, right: 6),
+              child: Text(
+                'Rp',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF64748B),
+                ),
+              ),
+            ),
+            prefixIconConstraints: const BoxConstraints(
+              minWidth: 0,
+              minHeight: 0,
+            ),
+            hintText: hint,
+            hintStyle: const TextStyle(
+              fontSize: 13,
+              color: Color(0xFF64748B),
+            ),
+            fillColor: const Color(0xFFF8FAFC),
+            filled: true,
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 12,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: borderColor),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: borderColor),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: primaryBlue),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        field(minPrice, 'Harga min.'),
+        const SizedBox(width: 10),
+        field(maxPrice, 'Harga maks.'),
+      ],
     );
   }
 
@@ -1147,7 +1111,7 @@ class _CarCard extends StatelessWidget {
                 AspectRatio(
                   aspectRatio: 16 / 9,
                   child: Image.asset(
-                    car.image,
+                    car.gambar,
                     fit: BoxFit.cover,
                     errorBuilder: (_, _, _) => Container(
                       color: const Color(0xFFF1F5F9),
@@ -1162,7 +1126,7 @@ class _CarCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            car.name,
+                            car.nama,
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -1187,7 +1151,7 @@ class _CarCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      '${rupiah(car.price)}/hari',
+                      '${rupiah(car.hargaPerHari)}/hari',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 11,
@@ -1204,7 +1168,7 @@ class _CarCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    car.name,
+                    car.nama,
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
@@ -1213,7 +1177,7 @@ class _CarCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${car.year}',
+                    '${car.tahun} • ${car.noPelat}',
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
@@ -1226,13 +1190,13 @@ class _CarCard extends StatelessWidget {
                       Expanded(
                         child: _spec(
                           Icons.group_outlined,
-                          '${car.seats} Kursi',
+                          '${car.jumlahKursi} Kursi',
                         ),
                       ),
                       Expanded(
                         child: _spec(
                           Icons.local_gas_station_outlined,
-                          car.fuel,
+                          car.bahanBakar,
                         ),
                       ),
                     ],
@@ -1241,12 +1205,12 @@ class _CarCard extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: _spec(Icons.tune_outlined, car.transmission),
+                        child: _spec(Icons.tune_outlined, car.transmisi),
                       ),
                       Expanded(
                         child: _spec(
                           Icons.inventory_2_outlined,
-                          'Stok: ${car.stock} unit',
+                          'Stok: ${car.stok} unit',
                         ),
                       ),
                     ],
@@ -1261,7 +1225,7 @@ class _CarCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              rupiah(car.price),
+                              rupiah(car.hargaPerHari),
                               style: const TextStyle(
                                 color: primaryBlue,
                                 fontSize: 20,

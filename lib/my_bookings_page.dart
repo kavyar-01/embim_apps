@@ -1,7 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import 'atur_perjalanan.dart' show AturPerjalananPage;
 import 'landing_page.dart' show EmbimBottomNavBar;
+import 'models/models.dart';
+import 'payment_proof.dart' show PaymentProofPage;
 import 'responsive.dart';
+import 'services/auth_service.dart';
+import 'services/draf_service.dart';
+import 'services/pemesanan_service.dart';
+import 'services/ulasan_service.dart';
+import 'utils/format.dart';
+import 'widgets/status_view.dart';
 
 // Warna
 const primaryBlue = Color(0xFF155DFC);
@@ -58,7 +68,7 @@ enum BookingStatus { confirmed, ongoing, completed, cancelled }
 
 extension BookingStatusStyle on BookingStatus {
   String get label => switch (this) {
-    BookingStatus.confirmed => 'Terkonfirmasi',
+    BookingStatus.confirmed => 'Dikonfirmasi',
     BookingStatus.ongoing => 'Berlangsung',
     BookingStatus.completed => 'Selesai',
     BookingStatus.cancelled => 'Dibatalkan',
@@ -101,6 +111,9 @@ class RentalBooking {
   final String? note;
   final int? plateLastDigit;
 
+  /// Data asli dari MySQL (tabel pemesanan + mobil + pembayaran + ulasan).
+  final Pemesanan? sumber;
+
   const RentalBooking({
     required this.id,
     required this.carName,
@@ -115,7 +128,35 @@ class RentalBooking {
     this.fine = 0,
     this.note,
     this.plateLastDigit,
+    this.sumber,
   });
+
+  /// Mengubah objek Pemesanan (MySQL) menjadi data kartu My Bookings.
+  factory RentalBooking.dariPemesanan(Pemesanan p) {
+    return RentalBooking(
+      id: p.idPemesanan.toString().padLeft(4, '0'),
+      carName: p.mobil.nama,
+      year: p.mobil.tahun,
+      imagePath: p.mobil.gambar,
+      status: switch (p.status) {
+        StatusPemesanan.terkonfirmasi => BookingStatus.confirmed,
+        StatusPemesanan.berlangsung => BookingStatus.ongoing,
+        StatusPemesanan.selesai => BookingStatus.completed,
+        StatusPemesanan.dibatalkan => BookingStatus.cancelled,
+      },
+      startDate: formatTanggal(p.tanggalAmbil),
+      endDate: formatTanggal(p.tanggalKembali),
+      durationDays: p.hitungDurasi(),
+      isPaid: p.isLunas,
+      totalPayment: p.totalBayar,
+      fine: p.denda,
+      note: (p.catatan == null || p.catatan!.isEmpty) ? null : p.catatan,
+      plateLastDigit: p.mobil.digitAkhirPelat(),
+      sumber: p,
+    );
+  }
+
+  bool get punyaUlasan => sumber?.dataUlasan != null;
 
   RentalBooking withStatus(BookingStatus newStatus) {
     return RentalBooking(
@@ -132,93 +173,10 @@ class RentalBooking {
       fine: fine,
       note: note,
       plateLastDigit: plateLastDigit,
+      sumber: sumber,
     );
   }
 }
-
-const sampleBookings = <RentalBooking>[
-  RentalBooking(
-    id: '0001',
-    carName: 'Toyota Fortuner',
-    year: 2023,
-    imagePath: 'assets/images/cars/fortuner.jpg',
-    status: BookingStatus.confirmed,
-    startDate: '15 Jun 2026',
-    endDate: '18 Jun 2026',
-    durationDays: 3,
-    isPaid: true,
-    totalPayment: 2250000,
-    note: 'Mohon siapkan kendaraan di pusat kota Bandung.',
-    plateLastDigit: 9,
-  ),
-  RentalBooking(
-    id: '0002',
-    carName: 'Mitsubishi Xpander',
-    year: 2023,
-    imagePath: 'assets/images/cars/xpander.jpg',
-    status: BookingStatus.ongoing,
-    startDate: '10 Jun 2026',
-    endDate: '13 Jun 2026',
-    durationDays: 3,
-    isPaid: true,
-    totalPayment: 1350000,
-    plateLastDigit: 8,
-  ),
-  RentalBooking(
-    id: '0003',
-    carName: 'Honda HR-V',
-    year: 2023,
-    imagePath: 'assets/images/cars/hrv.jpg',
-    status: BookingStatus.completed,
-    startDate: '20 Mei 2026',
-    endDate: '23 Mei 2026',
-    durationDays: 3,
-    isPaid: true,
-    totalPayment: 1650000,
-    plateLastDigit: 3,
-  ),
-  // #0004 dan #0005 contoh data supaya jumlahnya 6 seperti desain Figma
-  RentalBooking(
-    id: '0004',
-    carName: 'Toyota Avanza',
-    year: 2023,
-    imagePath: 'assets/images/cars/avanza.jpg',
-    status: BookingStatus.completed,
-    startDate: '05 Mei 2026',
-    endDate: '08 Mei 2026',
-    durationDays: 3,
-    isPaid: true,
-    totalPayment: 1050000,
-    plateLastDigit: 4,
-  ),
-  RentalBooking(
-    id: '0005',
-    carName: 'Honda Brio',
-    year: 2023,
-    imagePath: 'assets/images/cars/brio.jpg',
-    status: BookingStatus.cancelled,
-    startDate: '01 Jun 2026',
-    endDate: '03 Jun 2026',
-    durationDays: 2,
-    isPaid: false,
-    totalPayment: 600000,
-    plateLastDigit: 7,
-  ),
-  RentalBooking(
-    id: '0006',
-    carName: 'Toyota Innova',
-    year: 2022,
-    imagePath: 'assets/images/cars/innova.jpg',
-    status: BookingStatus.confirmed,
-    startDate: '20 Jun 2026',
-    endDate: '23 Jun 2026',
-    durationDays: 3,
-    isPaid: false,
-    totalPayment: 1500000,
-    fine: 700000,
-    plateLastDigit: 1,
-  ),
-];
 
 // Chip berbentuk pil, dipakai di menu header dan pilihan filter
 class PillChip extends StatelessWidget {
@@ -483,7 +441,7 @@ class BookingCard extends StatelessWidget {
           ),
         if (status == BookingStatus.completed) ...[
           _pillButton(
-            'Beri Ulasan',
+            booking.punyaUlasan ? 'Ubah Ulasan' : 'Beri Ulasan',
             color: warningColor,
             border: warningBorder,
             icon: Icons.star_border,
@@ -496,6 +454,28 @@ class BookingCard extends StatelessWidget {
             onTap: () => onAction('rentAgain'),
           ),
         ],
+        if (status == BookingStatus.cancelled) ...[
+          _pillButton(
+            'Sewa Lagi',
+            color: primaryBlue,
+            border: chipBorderBlue,
+            onTap: () => onAction('rentAgain'),
+          ),
+          _pillButton(
+            'Hapus',
+            color: dangerColor,
+            border: dangerBorder,
+            icon: Icons.delete_outline,
+            onTap: () => onAction('delete'),
+          ),
+        ],
+        if (status != BookingStatus.confirmed)
+          _pillButton(
+            'Lihat Detail',
+            color: primaryBlue,
+            border: chipBorderBlue,
+            onTap: () => onAction('details'),
+          ),
       ],
     );
   }
@@ -635,12 +615,6 @@ class MyBookingsPage extends StatefulWidget {
 
 class _MyBookingsPageState extends State<MyBookingsPage> {
   static const _plateOptions = ['Ganjil', 'Genap'];
-  static const _actionMessages = {
-    'details': 'Halaman detail belum dihubungkan.',
-    'receipt': 'Unduhan bukti pembayaran belum dihubungkan.',
-    'review': 'Form ulasan belum dihubungkan.',
-    'rentAgain': 'Halaman pemesanan ulang belum dihubungkan.',
-  };
   static const _filterLabelStyle = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w600,
@@ -648,8 +622,13 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
   );
 
   final _scroll = ScrollController();
+  final _search = TextEditingController();
 
-  List<RentalBooking> _bookings = List.of(sampleBookings);
+  final _service = const PemesananService();
+
+  List<RentalBooking> _bookings = [];
+  bool _memuat = true;
+  String? _error;
   BookingStatus? _selectedStatus;
   String? _plateFilter;
 
@@ -670,64 +649,432 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
         .toList();
   }
 
+  List<RentalBooking> _searchBookings(List<RentalBooking> bookings) {
+    final query = _search.text.trim().toLowerCase();
+    if (query.isEmpty) return bookings;
+
+    return bookings.where((booking) {
+      final orderCode = booking.id.toLowerCase();
+      final sourceOrderCode = booking.sumber?.nomor.toLowerCase() ?? '';
+      return orderCode.contains(query) ||
+          sourceOrderCode.contains(query) ||
+          booking.carName.toLowerCase().contains(query);
+    }).toList();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _muat();
+  }
+
   @override
   void dispose() {
     _scroll.dispose();
+    _search.dispose();
     super.dispose();
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+  void _showMessage(String message, {bool gagal = false}) {
+    tampilkanPesan(context, message, gagal: gagal);
+  }
+
+  // READ (external): pesanan milik pengguna yang sedang login saja.
+  Future<void> _muat() async {
+    final akun = AuthService.instance.pengguna;
+    if (akun == null) {
+      setState(() {
+        _memuat = false;
+        _bookings = [];
+      });
+      return;
+    }
+    setState(() {
+      _memuat = true;
+      _error = null;
+    });
+    try {
+      final daftar = await _service.daftar(akun.idPengguna);
+      if (!mounted) return;
+      setState(() {
+        _bookings = daftar.map(RentalBooking.dariPemesanan).toList();
+      });
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _memuat = false);
+    }
+  }
+
+  Future<void> _masuk() async {
+    await Navigator.of(context).pushNamed('/login');
+    if (mounted) _muat();
   }
 
   void _onAction(String action, RentalBooking booking) {
     final callback = widget.onBookingAction;
     if (callback != null) {
       callback(action, booking);
-    } else {
-      _showMessage(_actionMessages[action] ?? 'Fitur belum dihubungkan.');
+      return;
+    }
+    final p = booking.sumber;
+    if (p == null) return;
+    switch (action) {
+      case 'receipt':
+        _tampilkanStruk(p);
+      case 'details':
+        _tampilkanDetail(p);
+      case 'review':
+        _formUlasan(p);
+      case 'rentAgain':
+        _sewaLagi(p);
+      case 'delete':
+        _hapus(p);
     }
   }
 
+  // UPDATE (external): status pesanan menjadi "dibatalkan".
   Future<void> _cancelBooking(RentalBooking booking) async {
-    if (booking.status != BookingStatus.confirmed) return;
+    final p = booking.sumber;
+    if (booking.status != BookingStatus.confirmed || p == null) return;
 
-    final confirmed = await showDialog<bool>(
+    final confirmed = await tanyaKonfirmasi(
+      context,
+      judul: 'Batalkan Pesanan?',
+      isi: 'Batalkan pemesanan ${booking.carName} #${booking.id}?\n\n'
+          'Sesuai kebijakan, 80% dari total harga dikembalikan dan 20% '
+          'dipotong untuk biaya administrasi.',
+      labelYa: 'Ya, Batalkan',
+      labelTidak: 'Tidak, Simpan',
+    );
+    if (!mounted || !confirmed) return;
+
+    try {
+      await denganLoading(context, () => _service.batalkan(p.idPemesanan));
+      if (!mounted) return;
+      _showMessage('Pemesanan #${booking.id} dibatalkan.');
+      await _muat();
+    } catch (e) {
+      if (mounted) _showMessage(e.toString(), gagal: true);
+    }
+  }
+
+  // DELETE (external): menghapus riwayat pesanan yang sudah dibatalkan.
+  Future<void> _hapus(Pemesanan p) async {
+    final yakin = await tanyaKonfirmasi(
+      context,
+      judul: 'Hapus riwayat pesanan?',
+      isi: 'Pemesanan ${p.nomor} beserta pembayaran, hasil cek kecocokan, '
+          'dan ulasannya akan dihapus permanen dari database.',
+      labelYa: 'Hapus',
+      labelTidak: 'Batal',
+    );
+    if (!yakin || !mounted) return;
+    try {
+      await denganLoading(context, () => _service.hapus(p.idPemesanan));
+      if (!mounted) return;
+      _showMessage('Pemesanan ${p.nomor} dihapus.');
+      await _muat();
+    } catch (e) {
+      if (mounted) _showMessage(e.toString(), gagal: true);
+    }
+  }
+
+  // CREATE (internal): membuat draf baru dari mobil pesanan lama.
+  Future<void> _sewaLagi(Pemesanan p) async {
+    await const DrafService().buatDari(p.mobil);
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: AturPerjalananPage.routeName),
+        builder: (context) => const AturPerjalananPage(),
+      ),
+    );
+  }
+
+  Future<void> _tampilkanStruk(Pemesanan p) async {
+    final teks = [
+      'STRUK PEMESANAN EMBIM',
+      'No. Pemesanan : ${p.nomor}',
+      'Kendaraan     : ${p.mobil.nama} (${p.mobil.noPelat})',
+      'Rute          : ${p.kotaAsal} → ${p.tujuan}',
+      'Periode       : ${formatTanggal(p.tanggalAmbil)} – ${formatTanggal(p.tanggalKembali)}',
+      'Metode        : ${p.dataPembayaran?.metode.namaMetode ?? '-'}',
+      'Status bayar  : ${p.isLunas ? 'LUNAS' : 'BELUM LUNAS'}',
+      'Total         : ${formatRupiah(p.totalBayar)}',
+    ].join('\n');
+    await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Batalkan Pesanan?'),
+        title: const Text('Struk Pemesanan'),
         content: Text(
-          'Batalkan pemesanan ${booking.carName} #${booking.id}?\n\n'
-          'Ini simulasi lokal. Tidak ada transaksi atau '
-          'pengembalian dana yang diproses.',
+          teks,
+          style: const TextStyle(fontFamily: 'monospace', fontSize: 12, height: 1.5),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Tidak, Simpan'),
+          TextButton.icon(
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: teks));
+              if (dialogContext.mounted) Navigator.pop(dialogContext);
+              if (mounted) _showMessage('Struk disalin ke clipboard.');
+            },
+            icon: const Icon(Icons.copy, size: 18),
+            label: const Text('Salin'),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Ya, Batalkan'),
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Tutup'),
           ),
         ],
       ),
     );
+  }
 
-    if (!mounted || confirmed != true) return;
+  // READ detail + UPDATE catatan (external).
+  Future<void> _tampilkanDetail(Pemesanan ringkas) async {
+    final catatan = TextEditingController(text: ringkas.catatan ?? '');
+    var berubah = false;
+    // Future dibuat sekali saja supaya data tidak dimuat ulang setiap kali
+    // sheet digambar ulang (misalnya saat keyboard muncul).
+    final dataDetail = _service.detail(ringkas.idPemesanan);
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) => SizedBox(
+        height: MediaQuery.sizeOf(sheetContext).height * 0.85,
+        child: FutureBuilder<Pemesanan>(
+          future: dataDetail,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Center(child: LoadingView());
+            }
+            if (snapshot.hasError) {
+              return Center(child: ErrorView(pesan: '${snapshot.error}'));
+            }
+            final p = snapshot.data!;
+            return ListView(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                20,
+                20,
+                20 + MediaQuery.viewInsetsOf(sheetContext).bottom,
+              ),
+              children: [
+                Text(
+                  'Pemesanan ${p.nomor}',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: textDark,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${p.mobil.nama} • ${p.mobil.noPelat}\n'
+                  '${p.kotaAsal} → ${p.tujuan} • '
+                  '${jamPendek(p.jamMulai)}–${jamPendek(p.jamSelesai)}',
+                  style: const TextStyle(color: textMuted, height: 1.5),
+                ),
+                const SizedBox(height: 16),
+                const Text('Hasil cek ganjil–genap', style: _infoLabel),
+                const SizedBox(height: 6),
+                if (p.detailKecocokan.isEmpty)
+                  const Text('Tidak ada area ganjil–genap.', style: _smallMuted)
+                else
+                  for (final d in p.detailKecocokan)
+                    ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        d.isSesuai() ? Icons.check_circle : Icons.warning_amber_rounded,
+                        color: d.isSesuai() ? successColor : dangerColor,
+                      ),
+                      title: Text('${formatHariTanggal(d.tanggal)} • ${d.namaArea}'),
+                      trailing: Text(
+                        d.status.label,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: d.isSesuai() ? successColor : dangerColor,
+                        ),
+                      ),
+                    ),
+                const SizedBox(height: 12),
+                const Text('Catatan', style: _infoLabel),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: catatan,
+                  maxLines: 3,
+                  maxLength: 300,
+                  enabled: p.status != StatusPemesanan.dibatalkan,
+                  decoration: const InputDecoration(
+                    hintText: 'contoh: Antar ke Stasiun Gambir',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                if (p.status != StatusPemesanan.dibatalkan)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: FilledButton.icon(
+                      onPressed: () async {
+                        try {
+                          await _service.ubahCatatan(p.idPemesanan, catatan.text);
+                          berubah = true;
+                          if (sheetContext.mounted) Navigator.pop(sheetContext);
+                          if (mounted) _showMessage('Catatan pemesanan disimpan.');
+                        } catch (e) {
+                          if (mounted) _showMessage(e.toString(), gagal: true);
+                        }
+                      },
+                      icon: const Icon(Icons.save_outlined, size: 18),
+                      label: const Text('Simpan Catatan'),
+                    ),
+                  ),
+                const SizedBox(height: 12),
+                const Text('Pembayaran', style: _infoLabel),
+                const SizedBox(height: 6),
+                Text(
+                  '${p.dataPembayaran?.metode.namaMetode ?? '-'} • '
+                  '${p.isLunas ? 'Lunas' : 'Belum lunas'} • '
+                  '${formatRupiah(p.totalBayar)}',
+                  style: const TextStyle(color: textDark),
+                ),
+                if (p.status == StatusPemesanan.terkonfirmasi) ...[
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      Navigator.pop(sheetContext);
+                      await Navigator.of(this.context).push(
+                        MaterialPageRoute<void>(
+                          builder: (context) =>
+                              PaymentProofPage(idPemesanan: p.idPemesanan),
+                        ),
+                      );
+                      berubah = true;
+                      if (mounted) _muat();
+                    },
+                    icon: const Icon(Icons.receipt_long_outlined),
+                    label: Text(
+                      p.isLunas ? 'Kelola Bukti Pembayaran' : 'Unggah Bukti Pembayaran',
+                    ),
+                  ),
+                ],
+              ],
+            );
+          },
+        ),
+      ),
+    );
+    // Controller tidak di-dispose langsung karena sheet masih beranimasi
+    // saat ditutup; objeknya dibersihkan otomatis oleh garbage collector.
+    if (berubah && mounted) _muat();
+  }
 
-    setState(() {
-      _bookings = [
-        for (final item in _bookings)
-          item.id == booking.id
-              ? item.withStatus(BookingStatus.cancelled)
-              : item,
-      ];
-    });
-    _showMessage('Status pemesanan diubah secara lokal.');
+  // CREATE / UPDATE / DELETE ulasan (external).
+  Future<void> _formUlasan(Pemesanan p) async {
+    final lama = p.dataUlasan;
+    var rating = lama?.rating ?? 5;
+    final komentar = TextEditingController(text: lama?.komentar ?? '');
+    final formKey = GlobalKey<FormState>();
+
+    final aksi = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialog) => AlertDialog(
+          title: Text(lama == null ? 'Beri Ulasan' : 'Ubah Ulasan'),
+          content: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('${p.mobil.nama} • ${p.nomor}', style: _smallMuted),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    for (var i = 1; i <= 5; i++)
+                      IconButton(
+                        tooltip: '$i bintang',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => setDialog(() => rating = i),
+                        icon: Icon(
+                          i <= rating ? Icons.star_rounded : Icons.star_border_rounded,
+                          color: const Color(0xFFFDC700),
+                          size: 30,
+                        ),
+                      ),
+                  ],
+                ),
+                TextFormField(
+                  controller: komentar,
+                  maxLines: 3,
+                  maxLength: 300,
+                  decoration: const InputDecoration(
+                    hintText: 'Ceritakan pengalaman Anda',
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (v) => (v == null || v.trim().length < 5)
+                      ? 'Komentar minimal 5 karakter.'
+                      : null,
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            if (lama != null)
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, 'hapus'),
+                style: TextButton.styleFrom(foregroundColor: Colors.red),
+                child: const Text('Hapus'),
+              ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (formKey.currentState!.validate()) {
+                  Navigator.pop(dialogContext, 'simpan');
+                }
+              },
+              child: const Text('Simpan'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final teks = komentar.text;
+    if (aksi == null || !mounted) return;
+
+    try {
+      if (aksi == 'hapus' && lama?.idUlasan != null) {
+        final yakin = await tanyaKonfirmasi(
+          context,
+          judul: 'Hapus ulasan?',
+          isi: 'Ulasan untuk ${p.mobil.nama} akan dihapus.',
+          labelYa: 'Hapus',
+          labelTidak: 'Batal',
+        );
+        if (!yakin || !mounted) return;
+        await denganLoading(context, () => const UlasanService().hapus(lama!.idUlasan!));
+        if (mounted) _showMessage('Ulasan dihapus.');
+      } else if (aksi == 'simpan') {
+        // Method ulasan() milik kelas Pemesanan (revisi class diagram).
+        final ulasan = p.ulasan(rating: rating, komentar: teks);
+        await denganLoading(context, () => const UlasanService().simpan(ulasan));
+        if (mounted) {
+          _showMessage(lama == null ? 'Terima kasih atas ulasannya!' : 'Ulasan diperbarui.');
+        }
+      }
+      if (mounted) await _muat();
+    } catch (e) {
+      if (mounted) _showMessage(e.toString(), gagal: true);
+    }
   }
 
   Widget _mobileWidth(Widget child) {
@@ -742,14 +1089,18 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final bookings = _byStatus(_selectedStatus);
+    final bookings = _searchBookings(_byStatus(_selectedStatus));
+    final sudahLogin = AuthService.instance.sudahLogin;
 
     return Scaffold(
       backgroundColor: pageBackground,
       bottomNavigationBar: const EmbimBottomNavBar(activeIndex: 1),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: RefreshIndicator(
+          onRefresh: _muat,
+          child: SingleChildScrollView(
           controller: _scroll,
+          physics: const AlwaysScrollableScrollPhysics(),
           child: _mobileWidth(
             Padding(
               padding: const EdgeInsets.all(16),
@@ -770,18 +1121,25 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
                     style: TextStyle(fontSize: 13, color: textHint),
                   ),
                   const SizedBox(height: 16),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: _plateFilterCard(),
-                  ),
-                  const SizedBox(height: 16),
-                  _statusFilterCard(),
+                  if (!sudahLogin)
+                    EmptyView(
+                      pesan: 'Masuk untuk melihat pesanan Anda.',
+                      icon: Icons.lock_outline,
+                      labelAksi: 'Masuk',
+                      aksi: _masuk,
+                    )
+                  else if (_memuat)
+                    const LoadingView(pesan: 'Memuat pesanan dari database...')
+                  else if (_error != null)
+                    ErrorView(pesan: _error!, onCobaLagi: _muat)
+                  else ...[
+                  _filterPanel(),
                   const SizedBox(height: 16),
                   if (bookings.isEmpty)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 40),
                       child: Text(
-                        'Tidak ada pemesanan untuk filter ini.',
+                        'Tidak ada pemesanan yang sesuai dengan filter atau pencarian.',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: textMuted),
                       ),
@@ -797,123 +1155,260 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
                         ),
                     ],
                   ),
+                  ],
                   const SizedBox(height: 16),
                 ],
               ),
             ),
           ),
         ),
+        ),
       ),
     );
   }
 
-  Widget _plateFilterCard() {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-      decoration: cardDecoration,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Text('Filter Pelat', style: _filterLabelStyle),
-          for (final option in _plateOptions) ...[
-            const SizedBox(width: 8),
-            PillChip(
-              label: option,
-              active: _plateFilter == option,
-              onTap: () => setState(() {
-                _plateFilter = _plateFilter == option ? null : option;
-              }),
-              fontSize: 12,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-              activeBorderColor: chipBorderBlue,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _statusFilterCard() {
+  Widget _filterPanel() {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: cardDecoration,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('Filter Status', style: _filterLabelStyle),
-          const SizedBox(height: 8),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final kolom = constraints.maxWidth >= 560 ? 5 : 2;
-              final width = ((constraints.maxWidth - 8 * (kolom - 1)) / kolom)
-                  .floorToDouble();
-
-              return Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final status in <BookingStatus?>[
-                    null,
-                    ...BookingStatus.values,
-                  ])
-                    SizedBox(width: width, child: _statusButton(status)),
-                ],
-              );
-            },
+          TextField(
+            controller: _search,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              hintText: 'Cari kode pesanan atau nama mobil...',
+              hintStyle: const TextStyle(fontSize: 13, color: textHint),
+              prefixIcon: const Icon(Icons.search, size: 20, color: textHint),
+              fillColor: pageBackground,
+              filled: true,
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 12,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(color: borderColor),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(color: borderColor),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(color: primaryBlue),
+              ),
+            ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _statusButton(BookingStatus? status) {
-    final active = _selectedStatus == status;
-
-    return Material(
-      color: active ? primaryBlue : Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: BorderSide(color: active ? primaryBlue : borderColor),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => setState(() => _selectedStatus = status),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          child: Row(
+          const SizedBox(height: 12),
+          Row(
             children: [
               Expanded(
-                child: Text(
-                  status?.label ?? 'Semua',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: active ? Colors.white : textMuted,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _quickBookingFilter(
+                        'Semua',
+                        _selectedStatus == null,
+                        () => setState(() => _selectedStatus = null),
+                      ),
+                      for (final status in BookingStatus.values)
+                        _quickBookingFilter(
+                          status.label,
+                          _selectedStatus == status,
+                          () => setState(
+                            () => _selectedStatus =
+                                _selectedStatus == status ? null : status,
+                          ),
+                        ),
+                      for (final plate in _plateOptions)
+                        _quickBookingFilter(
+                          plate,
+                          _plateFilter == plate,
+                          () => setState(
+                            () => _plateFilter =
+                                _plateFilter == plate ? null : plate,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ),
-              Container(
-                width: 22,
-                height: 22,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: active
-                      ? const Color(0xFF447EFF)
-                      : placeholderBackground,
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  '${_byStatus(status).length}',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: active ? Colors.white : textMuted,
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
+                onPressed: _showBookingFilters,
+                icon: const Icon(Icons.tune, size: 18),
+                label: const Text('Filter'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: primaryBlue,
+                  side: const BorderSide(color: borderColor),
+                  minimumSize: const Size(0, 40),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
                   ),
                 ),
               ),
             ],
           ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: _resetFilters,
+              style: TextButton.styleFrom(
+                foregroundColor: dangerColor,
+                alignment: Alignment.centerLeft,
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(0, 32),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Text('Atur Ulang Filter'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _quickBookingFilter(
+    String label,
+    bool active,
+    VoidCallback onTap,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: PillChip(
+        label: label,
+        active: active,
+        onTap: onTap,
+        fontSize: 12,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        activeBorderColor: chipBorderBlue,
+      ),
+    );
+  }
+
+  void _resetFilters() {
+    _search.clear();
+    setState(() {
+      _selectedStatus = null;
+      _plateFilter = null;
+    });
+  }
+
+  Future<void> _showBookingFilters() async {
+    var status = _selectedStatus;
+    var plate = _plateFilter;
+    final applied = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) => Padding(
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+          child: SizedBox(
+            height: MediaQuery.sizeOf(context).height * 0.55,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Filter Pesanan',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: textDark,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('STATUS PEMESANAN', style: _filterLabelStyle),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final option in <BookingStatus?>[
+                              null,
+                              ...BookingStatus.values,
+                            ])
+                              _quickBookingFilter(
+                                option?.label ?? 'Semua',
+                                status == option,
+                                () => setSheetState(
+                                  () => status = status == option ? null : option,
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        const Text('FILTER PELAT', style: _filterLabelStyle),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final option in _plateOptions)
+                              _quickBookingFilter(
+                                option,
+                                plate == option,
+                                () => setSheetState(
+                                  () => plate = plate == option ? null : option,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () {
+                          _resetFilters();
+                          Navigator.of(sheetContext).pop();
+                        },
+                        child: const Text('Atur Ulang'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () => Navigator.of(sheetContext).pop(true),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: primaryBlue,
+                          foregroundColor: Colors.white,
+                        ),
+                        child: const Text('Terapkan'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
+
+    if (applied == true && mounted) {
+      setState(() {
+        _selectedStatus = status;
+        _plateFilter = plate;
+      });
+    }
   }
 }

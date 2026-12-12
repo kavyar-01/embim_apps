@@ -38,6 +38,17 @@ dependencies:
   font_awesome_flutter: ^11.0.0
   device_preview: ^1.2.0
 
+  # ===== Penyimpanan data =====
+  # Internal: database SQLite di dalam perangkat
+  sqflite: ^2.4.1
+  sqflite_common_ffi_web: ">=0.4.5 <2.0.0" # SQLite untuk Flutter Web (Chrome)
+  path: ^1.9.0
+  # External: komunikasi HTTP ke API MySQL
+  dio: ^5.7.0
+  retrofit: ">=4.4.0 <5.0.0"
+  # Memilih foto KTP dan bukti pembayaran
+  file_picker: ">=8.1.0 <11.0.0"
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -48,6 +59,10 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  # Catatan: lib/data/remote/embim_api.g.dart sudah disertakan, jadi
+  # build_runner & retrofit_generator tidak wajib. Untuk membuat ulang file
+  # itu: flutter pub add dev:build_runner dev:retrofit_generator
+  #       dart run build_runner build -d
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

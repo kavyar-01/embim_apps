@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
 
-import 'mobile_booking_confir.dart';
+import 'atur_perjalanan.dart' show AturPerjalananPage;
+import 'mobile_booking_confir.dart' show BookingConfirmationPage;
+import 'models/models.dart';
 import 'responsive.dart';
+import 'services/draf_service.dart';
+import 'services/kecocokan_service.dart';
+import 'services/mobil_service.dart';
+import 'utils/format.dart';
+import 'widgets/status_view.dart';
 
 class ReviewPemesananPage extends StatefulWidget {
   const ReviewPemesananPage({super.key});
+
+  static const routeName = '/review_pemesanan';
 
   @override
   State<ReviewPemesananPage> createState() => _ReviewPemesananPageState();
@@ -17,11 +26,216 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
   static const _garis = Color(0xFFE5E7EB);
   static const _oranye = Color(0xFFCA3500);
 
-  bool _paham = true;
-  bool _ingatkan = true;
+  final _drafService = const DrafService();
+
+  DrafPemesanan? _draf; // dibaca dari SQLite (internal)
+  bool _memuat = true;
+  String? _error;
+
+  bool get _paham => _draf?.setujuKecocokan ?? false;
+  bool get _ingatkan => _draf?.ingatkan ?? true;
+
+  @override
+  void initState() {
+    super.initState();
+    _muat();
+  }
+
+  // READ: draf pemesanan dari SQLite.
+  Future<void> _muat() async {
+    setState(() {
+      _memuat = true;
+      _error = null;
+    });
+    try {
+      final draf = await _drafService.aktif();
+      if (mounted) setState(() => _draf = draf);
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _memuat = false);
+    }
+  }
+
+  // UPDATE: centang persetujuan dan switch pengingat disimpan ke SQLite.
+  Future<void> _simpan(DrafPemesanan baru) async {
+    try {
+      final hasil = await _drafService.ubah(baru);
+      if (mounted) setState(() => _draf = hasil);
+    } catch (e) {
+      if (mounted) tampilkanPesan(context, 'Gagal menyimpan: $e', gagal: true);
+    }
+  }
+
+  // UPDATE: memilih kendaraan lain, lalu kecocokan dihitung ulang.
+  Future<void> _gantiKendaraan() async {
+    final draf = _draf;
+    if (draf == null) return;
+    final dataMobil = const MobilService().daftar(kecuali: draf.mobil.idMobil);
+    final pilihan = await showModalBottomSheet<Mobil>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) => SizedBox(
+        height: MediaQuery.sizeOf(sheetContext).height * 0.7,
+        child: FutureBuilder<List<Mobil>>(
+          future: dataMobil,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Center(child: LoadingView());
+            }
+            if (snapshot.hasError) {
+              return Center(child: ErrorView(pesan: '${snapshot.error}'));
+            }
+            final daftar = snapshot.data!.where((m) => m.isTersedia()).toList();
+            // Mobil berpelat kebalikan ditaruh paling atas sebagai saran.
+            daftar.sort((a, b) {
+              final sa = a.isPelatGanjil() != draf.mobil.isPelatGanjil() ? 0 : 1;
+              final sb = b.isPelatGanjil() != draf.mobil.isPelatGanjil() ? 0 : 1;
+              return sa.compareTo(sb);
+            });
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                const Text(
+                  'Pilih kendaraan lain',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: _teks,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                for (final mobil in daftar)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.asset(
+                        mobil.gambar,
+                        width: 64,
+                        height: 48,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) =>
+                            const Icon(Icons.directions_car),
+                      ),
+                    ),
+                    title: Text(mobil.nama),
+                    subtitle: Text(
+                      '${mobil.noPelat} • ${mobil.labelPelat} • '
+                      '${formatRupiah(mobil.hargaPerHari)}/hari',
+                    ),
+                    onTap: () => Navigator.pop(sheetContext, mobil),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+    if (pilihan == null || !mounted) return;
+
+    try {
+      final baru = await denganLoading(context, () async {
+        final diganti = await _drafService.gantiKendaraan(draf, pilihan);
+        return hitungDanSimpanKecocokan(diganti);
+      });
+      if (!mounted) return;
+      setState(() => _draf = baru);
+      tampilkanPesan(context, 'Kendaraan diganti ke ${pilihan.nama}.');
+    } catch (e) {
+      if (mounted) tampilkanPesan(context, e.toString(), gagal: true);
+    }
+  }
+
+  // Kembali ke Atur Perjalanan untuk mengubah tujuan/tanggal/jam.
+  void _ubahPerjalanan() {
+    var ada = false;
+    Navigator.of(context).popUntil((route) {
+      if (route.settings.name == AturPerjalananPage.routeName) ada = true;
+      return ada || route.isFirst;
+    });
+    if (!ada) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          settings: const RouteSettings(name: AturPerjalananPage.routeName),
+          builder: (context) => const AturPerjalananPage(),
+        ),
+      );
+    }
+  }
+
+  // DELETE: menghapus draf pemesanan dari SQLite.
+  Future<void> _hapusDraf() async {
+    final draf = _draf;
+    if (draf == null) return;
+    final yakin = await tanyaKonfirmasi(
+      context,
+      judul: 'Hapus draf pemesanan?',
+      isi: 'Pemesanan ${draf.mobil.nama} yang sedang disusun akan dihapus '
+          'dari perangkat ini.',
+      labelYa: 'Hapus',
+      labelTidak: 'Batal',
+    );
+    if (!yakin) return;
+    await _drafService.hapus(draf);
+    if (!mounted) return;
+    tampilkanPesan(context, 'Draf pemesanan dihapus.');
+    Navigator.of(context).popUntil((route) => route.isFirst);
+  }
+
+  Future<void> _lanjutPembayaran() async {
+    if (!_paham) {
+      tampilkanPesan(
+        context,
+        'Centang pernyataan pemahaman kecocokan terlebih dahulu.',
+        gagal: true,
+      );
+      return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => const BookingConfirmationPage(),
+      ),
+    );
+    if (mounted) _muat();
+  }
+
+  /// Hasil cek pertama yang tidak sesuai (untuk kartu peringatan).
+  DetailKecocokan? get _masalah {
+    for (final d in _draf?.detailKecocokan ?? const <DetailKecocokan>[]) {
+      if (!d.isSesuai()) return d;
+    }
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final draf = _draf;
+    if (_memuat || _error != null || draf == null) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFF8FAFC),
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          title: const Text('Tinjau pemesanan'),
+        ),
+        body: Center(
+          child: _memuat
+              ? const LoadingView()
+              : _error != null
+              ? ErrorView(pesan: _error!, onCobaLagi: _muat)
+              : const EmptyView(
+                  pesan: 'Tidak ada draf pemesanan yang perlu ditinjau.',
+                  icon: Icons.receipt_long_outlined,
+                ),
+        ),
+      );
+    }
+    final masalah = _masalah;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       body: SafeArea(
@@ -75,17 +289,44 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                         ],
                       ),
                     ),
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: _garis),
-                      ),
-                      child: const Icon(
-                        Icons.help_outline,
-                        color: _teks,
-                        size: 20,
+                    PopupMenuButton<String>(
+                      tooltip: 'Bantuan',
+                      onSelected: (aksi) {
+                        if (aksi == 'hapus') {
+                          _hapusDraf();
+                        } else {
+                          tampilkanPesan(
+                            context,
+                            'Draf tersimpan otomatis di perangkat. Lanjutkan '
+                            'ke pembayaran untuk mengirim pesanan.',
+                          );
+                        }
+                      },
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(
+                          value: 'bantuan',
+                          child: Text('Bantuan'),
+                        ),
+                        PopupMenuItem(
+                          value: 'hapus',
+                          child: Text(
+                            'Hapus draf pemesanan',
+                            style: TextStyle(color: Colors.red),
+                          ),
+                        ),
+                      ],
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: _garis),
+                        ),
+                        child: const Icon(
+                          Icons.help_outline,
+                          color: _teks,
+                          size: 20,
+                        ),
                       ),
                     ),
                   ],
@@ -96,7 +337,10 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
               child: ListView(
                 padding: Responsif.paddingTengah(context),
                 children: [
-                  _kartu(
+                  InkWell(
+                    onTap: _ubahPerjalanan,
+                    borderRadius: BorderRadius.circular(16),
+                    child: _kartu(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                     child: Row(
                       children: [
@@ -114,22 +358,23 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                           ),
                         ),
                         const SizedBox(width: 12),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Bandung → Jakarta Pusat',
-                                style: TextStyle(
+                                '${draf.kotaAsal} → ${draf.tujuan}',
+                                style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                   color: _teks,
                                 ),
                               ),
-                              SizedBox(height: 2),
+                              const SizedBox(height: 2),
                               Text(
-                                '12–15 Mei 2026  •  07.00–10.00',
-                                style: TextStyle(fontSize: 12, color: _abu),
+                                '${formatRentang(draf.tanggalAmbil, draf.tanggalKembali)}'
+                                '  •  ${draf.rentangJam}',
+                                style: const TextStyle(fontSize: 12, color: _abu),
                               ),
                             ],
                           ),
@@ -137,6 +382,7 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                         const Icon(Icons.edit_outlined, color: _biru, size: 20),
                       ],
                     ),
+                  ),
                   ),
                   const SizedBox(height: 12),
                   _kartu(
@@ -146,10 +392,15 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
                           child: Image.asset(
-                            'assets/images/cars/avanza.jpg',
+                            draf.mobil.gambar,
                             width: 84,
                             height: 64,
                             fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => const SizedBox(
+                              width: 84,
+                              height: 64,
+                              child: Icon(Icons.directions_car, color: _abu),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -157,18 +408,20 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Toyota Avanza',
-                                style: TextStyle(
+                              Text(
+                                draf.mobil.nama,
+                                style: const TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700,
                                   color: _teks,
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              const Text(
-                                'Otomatis • 7 kursi • Bensin',
-                                style: TextStyle(fontSize: 12, color: _abu),
+                              Text(
+                                '${draf.mobil.transmisi} • '
+                                '${draf.mobil.jumlahKursi} kursi • '
+                                '${draf.mobil.bahanBakar}',
+                                style: const TextStyle(fontSize: 12, color: _abu),
                               ),
                               const SizedBox(height: 8),
                               Wrap(
@@ -176,12 +429,12 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                                 runSpacing: 6,
                                 children: [
                                   _chip(
-                                    'B 1735 KZT',
+                                    draf.mobil.noPelat,
                                     const Color(0xFF1E2939),
                                     Colors.white,
                                   ),
                                   _chip(
-                                    'Pelat Ganjil',
+                                    draf.mobil.labelPelat,
                                     const Color(0xFFDBEAFE),
                                     const Color(0xFF1447E6),
                                   ),
@@ -191,7 +444,7 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                           ),
                         ),
                         OutlinedButton(
-                          onPressed: () {},
+                          onPressed: _gantiKendaraan,
                           style: OutlinedButton.styleFrom(
                             foregroundColor: _biru,
                             side: const BorderSide(color: _biru, width: 1.5),
@@ -221,30 +474,52 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                             Container(
                               width: 44,
                               height: 44,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFFFF7ED),
+                              decoration: BoxDecoration(
+                                color: masalah == null
+                                    ? const Color(0xFFECFDF5)
+                                    : const Color(0xFFFFF7ED),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(
-                                Icons.warning_amber_rounded,
-                                color: Color(0xFFF59E0B),
+                              child: Icon(
+                                masalah == null
+                                    ? Icons.verified_outlined
+                                    : Icons.warning_amber_rounded,
+                                color: masalah == null
+                                    ? const Color(0xFF047857)
+                                    : const Color(0xFFF59E0B),
                                 size: 24,
                               ),
                             ),
                             const SizedBox(width: 12),
-                            _chip(
-                              'PERLU DIPERHATIKAN',
-                              const Color(0xFFFFEDD4),
-                              _oranye,
-                            ),
+                            masalah == null
+                                ? _chip(
+                                    'SEMUA SESUAI',
+                                    const Color(0xFFD1FAE5),
+                                    const Color(0xFF047857),
+                                  )
+                                : _chip(
+                                    'PERLU DIPERHATIKAN',
+                                    const Color(0xFFFFEDD4),
+                                    _oranye,
+                                  ),
                           ],
                         ),
                         const SizedBox(height: 12),
-                        const Text(
-                          'Pelat ganjil B 1735 KZT berpotensi terdampak di area Thamrin pukul 07.00–10.00. Pilih mobil pelat genap atau sesuaikan waktu perjalanan.',
+                        Text(
+                          masalah == null
+                              ? '${draf.mobil.labelPelat} ${draf.mobil.noPelat} '
+                                    'sesuai dengan seluruh jadwal perjalananmu.'
+                              : '${draf.mobil.labelPelat} ${draf.mobil.noPelat} '
+                                    'berpotensi terdampak di area ${masalah.namaArea} '
+                                    'pada ${formatHariTanggal(masalah.tanggal)} '
+                                    'pukul ${draf.rentangJam}. Pilih mobil '
+                                    '${draf.mobil.isPelatGanjil() ? 'pelat genap' : 'pelat ganjil'} '
+                                    'atau sesuaikan waktu perjalanan.',
                           style: TextStyle(
                             fontSize: 14,
-                            color: _oranye,
+                            color: masalah == null
+                                ? const Color(0xFF047857)
+                                : _oranye,
                             height: 1.45,
                           ),
                         ),
@@ -253,7 +528,7 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                           width: double.infinity,
                           height: 52,
                           child: OutlinedButton.icon(
-                            onPressed: () {},
+                            onPressed: _gantiKendaraan,
                             style: OutlinedButton.styleFrom(
                               foregroundColor: _biru,
                               side: const BorderSide(color: _biru, width: 1.5),
@@ -284,8 +559,9 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                           height: 24,
                           child: Checkbox(
                             value: _paham,
-                            onChanged: (nilai) =>
-                                setState(() => _paham = nilai ?? false),
+                            onChanged: (nilai) => _simpan(
+                              draf.copyWith(setujuKecocokan: nilai ?? false),
+                            ),
                             activeColor: _biru,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(6),
@@ -352,7 +628,7 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                         Switch(
                           value: _ingatkan,
                           onChanged: (nilai) =>
-                              setState(() => _ingatkan = nilai),
+                              _simpan(draf.copyWith(ingatkan: nilai)),
                           activeTrackColor: _biru,
                         ),
                       ],
@@ -372,20 +648,20 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Row(
+                Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Total 4 hari',
-                          style: TextStyle(fontSize: 12, color: _abu),
+                          'Total ${draf.hitungDurasi()} hari',
+                          style: const TextStyle(fontSize: 12, color: _abu),
                         ),
-                        SizedBox(height: 2),
+                        const SizedBox(height: 2),
                         Text(
-                          'Rp1.700.000',
-                          style: TextStyle(
+                          formatRupiah(draf.hitungTotal()),
+                          style: const TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.w800,
                             color: _biru,
@@ -393,8 +669,8 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                         ),
                       ],
                     ),
-                    Spacer(),
-                    Padding(
+                    const Spacer(),
+                    const Padding(
                       padding: EdgeInsets.only(bottom: 4),
                       child: Text(
                         'Belum termasuk deposit',
@@ -416,11 +692,7 @@ class _ReviewPemesananPageState extends State<ReviewPemesananPage> {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (context) => const BookingConfirmationPage(),
-                      ),
-                    ),
+                    onPressed: _lanjutPembayaran,
                     icon: const Icon(Icons.arrow_forward, size: 20),
                     label: const Text(
                       'Lanjut ke Pembayaran',
