@@ -1265,7 +1265,7 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
                 minimumSize: const Size(0, 32),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: const Text('Atur Ulang Filter'),
+              child: const Text('Hapus Filter'),
             ),
           ),
         ],
