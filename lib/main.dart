@@ -8,9 +8,16 @@ import 'car_catalog.dart' show CarCatalogPage;
 import 'detail_car.dart' show CarDetailPage;
 import 'payment_proof.dart' show PaymentProofPage;
 import 'payment_proof2.dart' show PaymentProofPage2;
+import 'my_bookings_page.dart' show MyBookingsPage;
 import 'responsive.dart';
+import 'services/auth_service.dart';
+import 'widgets/status_view.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // READ penyimpanan internal: memuat sesi login dari SQLite sebelum
+  // aplikasi tampil, supaya pengguna tetap masuk saat aplikasi dibuka lagi.
+  await AuthService.instance.muatSesi();
   runApp(
     DevicePreview(
       enabled: !kReleaseMode,
@@ -48,8 +55,7 @@ class EmbimApp extends StatelessWidget {
           body: SafeArea(child: LoginPage()),
           bottomNavigationBar: EmbimBottomNavBar(activeIndex: 3),
         ),
-        '/register': (context) =>
-            RegisterPage(onLogin: () => Navigator.of(context).pop()),
+        '/register': (context) => const RegisterPage(),
         '/car_catalog': (context) => const CarCatalogPage(),
         '/detail_car': (context) => const CarDetailPage(),
         '/payment_proof': (context) => const PaymentProofPage(),
@@ -72,6 +78,7 @@ class _LoginPageState extends State<LoginPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _hidePassword = true;
+  bool _memuat = false;
 
   @override
   void dispose() {
@@ -85,11 +92,41 @@ class _LoginPageState extends State<LoginPage> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void _login() {
+  // READ (external): mencocokkan email dan kata sandi di tabel MySQL
+  // `pengguna`, lalu CREATE (internal): menyimpan sesi di SQLite.
+  Future<void> _login() async {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
 
-    _showMessage('Form valid. Layanan autentikasi belum terhubung.');
+    setState(() => _memuat = true);
+    try {
+      final akun = await AuthService.instance.login(
+        _emailController.text.trim(),
+        _passwordController.text,
+      );
+      if (!mounted) return;
+      tampilkanPesan(context, 'Selamat datang, ${akun.namaDepan}!');
+      _passwordController.clear();
+      if (Navigator.of(context).canPop()) Navigator.of(context).pop(true);
+    } catch (e) {
+      if (mounted) tampilkanPesan(context, e.toString(), gagal: true);
+    } finally {
+      if (mounted) setState(() => _memuat = false);
+    }
+  }
+
+  // DELETE (internal): menghapus sesi login dari SQLite.
+  Future<void> _logout() async {
+    final yakin = await tanyaKonfirmasi(
+      context,
+      judul: 'Keluar dari akun?',
+      isi: 'Sesi login di perangkat ini akan dihapus.',
+      labelYa: 'Keluar',
+      labelTidak: 'Batal',
+    );
+    if (!yakin) return;
+    await AuthService.instance.logout();
+    if (mounted) tampilkanPesan(context, 'Anda telah keluar.');
   }
 
   InputDecoration _decoration(String hint, {Widget? suffixIcon}) {
@@ -117,6 +154,109 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Jika sudah login, tampilkan kartu akun; jika belum, tampilkan form.
+    return ValueListenableBuilder(
+      valueListenable: AuthService.instance.penggunaAktif,
+      builder: (context, akun, _) =>
+          akun == null ? _formLogin(context) : _kartuAkun(context),
+    );
+  }
+
+  Widget _kartuAkun(BuildContext context) {
+    final akun = AuthService.instance.pengguna!;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 28),
+      child: KontenTengah(
+        maxWidth: 480,
+        child: Column(
+          children: [
+            const Text(
+              'EMBIM',
+              style: TextStyle(
+                color: primaryColor,
+                fontSize: 30,
+                fontWeight: FontWeight.bold,
+                fontFamily: 'Inter',
+              ),
+            ),
+            const SizedBox(height: 20),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: borderColor),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const CircleAvatar(
+                    radius: 32,
+                    backgroundColor: Color(0xFFEFF6FF),
+                    child: Icon(Icons.person, size: 34, color: primaryColor),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    akun.nama,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF182234),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${akun.email}\n+62${akun.noTelepon}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: mutedColor, height: 1.5),
+                  ),
+                  const SizedBox(height: 20),
+                  ElevatedButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (context) => const MyBookingsPage(),
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: primaryColor,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size.fromHeight(50),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    icon: const Icon(Icons.event_available_outlined),
+                    label: const Text(
+                      'Pesanan Saya',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: _logout,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFFB91C1C),
+                      minimumSize: const Size.fromHeight(50),
+                      side: const BorderSide(color: Color(0xFFFECACA)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    icon: const Icon(Icons.logout),
+                    label: const Text('Keluar'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _formLogin(BuildContext context) {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 28),
       child: KontenTengah(
@@ -308,7 +448,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 18),
                     ElevatedButton(
-                      onPressed: _login,
+                      onPressed: _memuat ? null : _login,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color.fromRGBO(21, 93, 252, 1),
                         foregroundColor: Colors.white,
@@ -317,10 +457,19 @@ class _LoginPageState extends State<LoginPage> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      child: const Text(
-                        'Masuk',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
+                      child: _memuat
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text(
+                              'Masuk',
+                              style: TextStyle(fontWeight: FontWeight.w700),
+                            ),
                     ),
                     const SizedBox(height: 6),
                     TextButton(

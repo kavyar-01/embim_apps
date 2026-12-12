@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 
 import 'landing_page.dart' show EmbimBottomNavBar;
 import 'responsive.dart';
+import 'services/auth_service.dart';
+import 'widgets/status_view.dart';
 
 const primaryColor = Color(0xFF155DFC);
 const backgroundColor = Color(0xFFF7F9FB);
@@ -27,6 +29,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final _password = TextEditingController();
 
   bool _hidePassword = true;
+  bool _memuat = false;
 
   @override
   void dispose() {
@@ -41,19 +44,36 @@ class _RegisterPageState extends State<RegisterPage> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
-  void _register() {
+  // CREATE (external): menyimpan akun baru ke tabel MySQL `pengguna`.
+  // Kata sandi di-hash oleh server sebelum disimpan.
+  Future<void> _register() async {
     FocusScope.of(context).unfocus();
 
     if (!_formKey.currentState!.validate()) return;
 
+    // Nomor disimpan tanpa angka 0 di depan, contoh 081234 -> 81234.
     final localPhone = _phone.text.replaceFirst(RegExp(r'^0+'), '');
-    final internationalPhone = '+62$localPhone';
 
-    _message(
-      internationalPhone.isNotEmpty
-          ? 'Form valid. Layanan pendaftaran belum terhubung.'
-          : 'Nomor telepon tidak valid.',
-    );
+    setState(() => _memuat = true);
+    try {
+      await AuthService.instance.register(
+        nama: _name.text.trim(),
+        email: _email.text.trim(),
+        noTelepon: localPhone,
+        kataSandi: _password.text,
+      );
+      if (!mounted) return;
+      tampilkanPesan(context, 'Akun berhasil dibuat. Silakan masuk.');
+      if (widget.onLogin != null) {
+        widget.onLogin!();
+      } else {
+        Navigator.of(context).pushReplacementNamed('/login');
+      }
+    } catch (e) {
+      if (mounted) tampilkanPesan(context, e.toString(), gagal: true);
+    } finally {
+      if (mounted) setState(() => _memuat = false);
+    }
   }
 
   InputDecoration _inputDecoration(
@@ -87,7 +107,7 @@ class _RegisterPageState extends State<RegisterPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontWeight: FontWeight.w500)),
+          Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 10),
           input,
         ],
@@ -313,7 +333,7 @@ class _RegisterPageState extends State<RegisterPage> {
                           ),
                           const SizedBox(height: 28),
                           ElevatedButton(
-                            onPressed: _register,
+                            onPressed: _memuat ? null : _register,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: primaryColor,
                               foregroundColor: Colors.white,
@@ -323,10 +343,21 @@ class _RegisterPageState extends State<RegisterPage> {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
-                            child: const Text(
-                              'Buat Akun',
-                              style: TextStyle(fontWeight: FontWeight.w600),
-                            ),
+                            child: _memuat
+                                ? const SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.5,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const Text(
+                                    'Buat Akun',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                           ),
                           const SizedBox(height: 22),
                           const Divider(color: backgroundColor),

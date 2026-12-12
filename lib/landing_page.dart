@@ -1,8 +1,14 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
-import 'my_bookings_page.dart';
+import 'detail_car.dart' show CarDetailPage;
+import 'models/models.dart';
+import 'my_bookings_page.dart' show MyBookingsPage;
 import 'responsive.dart';
+import 'services/auth_service.dart';
+import 'services/mobil_service.dart';
+import 'utils/format.dart';
+import 'widgets/status_view.dart';
 
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -42,12 +48,8 @@ TextStyle txt(
 }
 
 // ===== Data Konten =====
-const _stats = [
-  ('12+', 'Kendaraan Tersedia'),
-  ('48+', 'Pelanggan'),
-  ('4.8★', 'Rating Rata-rata'),
-  ('24/7', 'Layanan Aktif'),
-];
+// Statistik, kendaraan unggulan, dan testimoni dibaca dari MySQL lewat API
+// (lihat _LandingPageState._muat). Teks di bawah ini adalah konten statis.
 
 const _features = [
   (
@@ -85,12 +87,6 @@ const _features = [
     'Diantar ke Lokasi Anda',
     'Kami mengantar kendaraan ke alamat, hotel, vila, atau bandara Anda.',
   ),
-];
-
-const _vehicles = [
-  ('Daihatsu Sigra', 'Rp 250.000', 'daihatsu_sigra.jpg'),
-  ('Toyota Avanza', 'Rp 350.000', 'toyota_avanza.jpg'),
-  ('Honda Brio', 'Rp 300.000', 'honda_brio.jpg'),
 ];
 
 const _requirements = [
@@ -144,39 +140,6 @@ const _steps = [
   (Icons.credit_card_outlined, 'Pembayaran'),
   (Icons.check_circle_outline, 'Konfirmasi'),
   (Icons.vpn_key_outlined, 'Ambil & Berkendara!'),
-];
-
-const _reviews = [
-  (
-    'Dudi Santoso',
-    'Pelayanan sangat memuaskan. Kendaraan dalam kondisi prima dan proses '
-        'pemesanan sangat mudah.',
-  ),
-  (
-    'Sari Dewi',
-    'Harga terjangkau dengan kualitas kendaraan yang sangat baik. Layanan '
-        'pelanggan responsif dan ramah.',
-  ),
-  (
-    'Ahmad Fauzi',
-    'Proses pemesanan sangat mudah dan cepat. Kendaraan diantarkan tepat waktu '
-        'sesuai lokasi yang diminta.',
-  ),
-  (
-    'Rina Kusuma',
-    'Kendaraan bersih dan terawat. Sopir yang mengantarkan sangat '
-        'profesional.',
-  ),
-  (
-    'Doni Pratama',
-    'Pengalaman sewa yang sangat menyenangkan. Harga transparan, tidak ada '
-        'biaya tersembunyi.',
-  ),
-  (
-    'Maya Anggraini',
-    'Secara keseluruhan pelayanan cukup baik. Beberapa hal bisa ditingkatkan '
-        'namun saya cukup puas.',
-  ),
 ];
 
 const _footerLinks = [
@@ -387,8 +350,79 @@ class _StatusBar extends StatelessWidget {
 }
 
 // ===== Halaman Utama =====
-class LandingPage extends StatelessWidget {
+class LandingPage extends StatefulWidget {
   const LandingPage({super.key});
+
+  @override
+  State<LandingPage> createState() => _LandingPageState();
+}
+
+class _LandingPageState extends State<LandingPage> {
+  final _service = const MobilService();
+
+  StatistikEmbim? _statistik;
+  List<Mobil> _mobil = [];
+  List<Ulasan> _ulasan = [];
+  bool _memuat = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _muat();
+  }
+
+  // READ (external): statistik, mobil unggulan, dan ulasan dari MySQL.
+  Future<void> _muat() async {
+    setState(() {
+      _memuat = true;
+      _error = null;
+    });
+    try {
+      final hasil = await Future.wait([
+        _service.statistik(),
+        _service.daftar(),
+        _service.ulasanTerbaru(),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _statistik = hasil[0] as StatistikEmbim;
+        // Kendaraan unggulan: 3 mobil tersedia dengan harga termurah.
+        _mobil = (hasil[1] as List<Mobil>).where((m) => m.isTersedia()).toList()
+          ..sort((a, b) => a.hargaPerHari.compareTo(b.hargaPerHari));
+        _ulasan = hasil[2] as List<Ulasan>;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _memuat = false);
+    }
+  }
+
+  Future<void> _logout() async {
+    final yakin = await tanyaKonfirmasi(
+      context,
+      judul: 'Keluar dari akun?',
+      isi: 'Apakah Anda yakin ingin logout?',
+      labelYa: 'Ya',
+      labelTidak: 'Tidak',
+    );
+    if (!yakin) return;
+
+    await AuthService.instance.logout();
+    if (mounted) tampilkanPesan(context, 'Anda telah keluar.');
+  }
+
+  List<(String, String)> get _stats {
+    final st = _statistik;
+    final rating = st?.ratingRataRata;
+    return [
+      (st == null ? '–' : '${st.jumlahMobil}', 'Kendaraan Tersedia'),
+      (st == null ? '–' : '${st.jumlahPelanggan}', 'Pelanggan'),
+      (rating == null ? '–' : '${rating.toStringAsFixed(1)}★', 'Rating Rata-rata'),
+      ('24/7', 'Layanan Aktif'),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -405,34 +439,56 @@ class LandingPage extends StatelessWidget {
           style: txt(22, weight: .w800, color: kBlue),
         ),
         actions: [
-          Center(
-            child: TextButton(
-              onPressed: () => Navigator.of(context).pushNamed('/login'),
-              child: Text(
-                'Masuk',
-                style: txt(14, weight: .w600, color: kBody),
-              ),
-            ),
-          ),
-          Center(
-            child: FilledButton(
-              onPressed: () => Navigator.of(context).pushNamed('/register'),
-              style: FilledButton.styleFrom(
-                backgroundColor: kBlue,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+          ValueListenableBuilder(
+            valueListenable: AuthService.instance.penggunaAktif,
+            builder: (context, akun, _) => Center(
+              child: TextButton(
+                onPressed: () => Navigator.of(context).pushNamed('/login'),
+                child: Text(
+                  akun == null ? 'Masuk' : 'Halo, ${akun.namaDepan}',
+                  style: txt(14, weight: .w600, color: kBody),
                 ),
               ),
-              child: Text(
-                'Daftar',
-                style: txt(14, weight: .w700, color: Colors.white),
-              ),
             ),
           ),
-          // Ikon sidebar (belum berfungsi)
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.menu, color: kDark),
+          ValueListenableBuilder(
+            valueListenable: AuthService.instance.penggunaAktif,
+            builder: (context, akun, _) => Center(
+              child: akun == null
+                  ? FilledButton(
+                      onPressed: () =>
+                          Navigator.of(context).pushNamed('/register'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: kBlue,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: Text(
+                        'Daftar',
+                        style: txt(14, weight: .w700, color: Colors.white),
+                      ),
+                    )
+                  : OutlinedButton(
+                      onPressed: _logout,
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: Colors.white.withValues(alpha: 0.7),
+                        foregroundColor: const Color(0xFFDC2626),
+                        side: const BorderSide(color: Color(0xFFDC2626)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: Text(
+                        'Logout',
+                        style: txt(
+                          14,
+                          weight: .w700,
+                          color: const Color(0xFFDC2626),
+                        ),
+                      ),
+                    ),
+            ),
           ),
           const SizedBox(width: 8),
         ],
@@ -449,18 +505,28 @@ class LandingPage extends StatelessWidget {
       // Navigasi bawah
       bottomNavigationBar: const EmbimBottomNavBar(),
       // Isi halaman
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            _heroSection(),
-            _whyChooseUsSection(),
-            _vehiclesSection(),
-            _requirementsSection(),
-            _bookingFlowSection(context),
-            _testimonialsSection(),
-            _newsletterSection(),
-            _footerSection(),
-          ],
+      body: RefreshIndicator(
+        onRefresh: _muat,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Column(
+            children: [
+              _heroSection(),
+              _whyChooseUsSection(_stats),
+              _vehiclesSection(
+                context,
+                mobil: _mobil.take(3).toList(),
+                memuat: _memuat,
+                error: _error,
+                onCobaLagi: _muat,
+              ),
+              _requirementsSection(),
+              _bookingFlowSection(context),
+              _testimonialsSection(ulasan: _ulasan, memuat: _memuat),
+              _newsletterSection(),
+              _footerSection(),
+            ],
+          ),
         ),
       ),
     );
@@ -677,7 +743,7 @@ BoxDecoration _card({
   );
 }
 
-Widget _button(String label, {bool outlined = false}) {
+Widget _button(String label, {bool outlined = false, VoidCallback? onPressed}) {
   final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(8));
   final text = Text(
     label,
@@ -687,7 +753,7 @@ Widget _button(String label, {bool outlined = false}) {
     height: 48,
     child: outlined
         ? OutlinedButton(
-            onPressed: () {},
+            onPressed: onPressed ?? () {},
             style: OutlinedButton.styleFrom(
               shape: shape,
               side: const BorderSide(color: kBlue, width: 1.2),
@@ -695,7 +761,7 @@ Widget _button(String label, {bool outlined = false}) {
             child: text,
           )
         : FilledButton(
-            onPressed: () {},
+            onPressed: onPressed ?? () {},
             style: FilledButton.styleFrom(shape: shape),
             child: text,
           ),
@@ -756,7 +822,7 @@ Widget _heroSection() {
 }
 
 // ===== Why Choose Us =====
-Widget _whyChooseUsSection() {
+Widget _whyChooseUsSection(List<(String, String)> stats) {
   return _section(padding: const EdgeInsets.fromLTRB(24, 24, 24, 64), [
     ..._header(
       'Pengalaman Berkendara Tiada Duanya',
@@ -797,7 +863,7 @@ Widget _whyChooseUsSection() {
       child: Row(
         crossAxisAlignment: .start,
         children: [
-          for (final (value, label) in _stats)
+          for (final (value, label) in stats)
             Expanded(
               child: Column(
                 children: [
@@ -821,7 +887,13 @@ Widget _whyChooseUsSection() {
 }
 
 // ===== Featured Vehicles =====
-Widget _vehiclesSection() {
+Widget _vehiclesSection(
+  BuildContext context, {
+  required List<Mobil> mobil,
+  required bool memuat,
+  String? error,
+  VoidCallback? onCobaLagi,
+}) {
   return _section(gradient: true, [
     Text('Kendaraan Unggulan', style: txt(28, weight: .w800, spacing: -0.5)),
     const SizedBox(height: 8),
@@ -854,12 +926,19 @@ Widget _vehiclesSection() {
       ],
     ),
     const SizedBox(height: 24),
-    // Kartu mobil
+    if (memuat)
+      const LoadingView(pesan: 'Memuat kendaraan dari database...')
+    else if (error != null)
+      ErrorView(pesan: error, onCobaLagi: onCobaLagi)
+    else if (mobil.isEmpty)
+      const EmptyView(pesan: 'Belum ada kendaraan tersedia.')
+    else
+    // Kartu mobil (dari tabel `mobil` di MySQL)
     GridResponsif(
       lebarMinKartu: 260,
       jarak: 20,
       children: [
-        for (final (name, price, image) in _vehicles)
+        for (final m in mobil)
           Container(
             clipBehavior: .antiAlias,
             decoration: _card(border: kBlueBorder),
@@ -869,7 +948,7 @@ Widget _vehiclesSection() {
                 AspectRatio(
                   aspectRatio: 16 / 9,
                   child: Image.asset(
-                    'assets/images/$image',
+                    m.gambar,
                     fit: .cover,
                     errorBuilder: _noImage,
                   ),
@@ -879,15 +958,15 @@ Widget _vehiclesSection() {
                   child: Column(
                     crossAxisAlignment: .stretch,
                     children: [
-                      Text(name, style: txt(18, weight: .w700)),
+                      Text(m.nama, style: txt(18, weight: .w700)),
                       const SizedBox(height: 8),
                       Text(
-                        'Manual   •   5 Kursi   •   AC',
+                        '${m.transmisi}   •   ${m.jumlahKursi} Kursi   •   AC',
                         style: txt(13, color: kMuted),
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        price,
+                        formatRupiah(m.hargaPerHari),
                         style: txt(20, weight: .w800, color: kBlue),
                       ),
                       const SizedBox(height: 4),
@@ -896,7 +975,16 @@ Widget _vehiclesSection() {
                         style: txt(11, color: kMuted, spacing: 0.5),
                       ),
                       const SizedBox(height: 16),
-                      _button('Sewa Sekarang', outlined: true),
+                      _button(
+                        'Sewa Sekarang',
+                        outlined: true,
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (context) =>
+                                CarDetailPage(idMobil: m.idMobil),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -1065,18 +1153,27 @@ Widget _bookingFlowSection(BuildContext context) {
 }
 
 // ===== Testimonials =====
-Widget _testimonialsSection() {
+Widget _testimonialsSection({
+  required List<Ulasan> ulasan,
+  required bool memuat,
+}) {
   return _section([
     ..._header(
       'Kata Pelanggan Kami',
       subtitle: 'Cerita nyata dari pelanggan yang memilih EMBIM.',
       center: false,
     ),
-    // Kartu testimoni
+    if (!memuat && ulasan.isEmpty)
+      const EmptyView(
+        pesan: 'Belum ada ulasan. Ulasan pelanggan muncul di sini setelah '
+            'pesanan selesai dan diberi ulasan.',
+        icon: Icons.rate_review_outlined,
+      ),
+    // Kartu testimoni (dari tabel `ulasan` di MySQL)
     GridResponsif(
       lebarMinKartu: 280,
       children: [
-        for (final (name, quote) in _reviews)
+        for (final u in ulasan)
           Container(
             padding: const EdgeInsets.all(18),
             decoration: _card(shadow: true),
@@ -1084,22 +1181,24 @@ Widget _testimonialsSection() {
               crossAxisAlignment: .start,
               children: [
                 Row(
-                  children: List.filled(
-                    5,
-                    const Icon(
-                      Icons.star_rounded,
-                      size: 19,
-                      color: Color(0xFFFDC700),
-                    ),
-                  ),
+                  children: [
+                    for (var i = 1; i <= 5; i++)
+                      Icon(
+                        Icons.star_rounded,
+                        size: 19,
+                        color: i <= u.rating
+                            ? const Color(0xFFFDC700)
+                            : const Color(0xFFE5E7EB),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: 12),
-                Text('“$quote”', style: txt(14, height: 1.6)),
+                Text('“${u.komentar}”', style: txt(14, height: 1.6)),
                 const Divider(height: 28, color: kBorder),
-                Text(name, style: txt(13, weight: .w700)),
+                Text(u.namaPengguna ?? 'Pelanggan', style: txt(13, weight: .w700)),
                 const SizedBox(height: 2),
                 Text(
-                  'PENYEWA TERVERIFIKASI',
+                  'PENYEWA ${(u.namaMobil ?? 'TERVERIFIKASI').toUpperCase()}',
                   style: txt(11, weight: .w800, color: kBlue, spacing: 0.4),
                 ),
               ],
