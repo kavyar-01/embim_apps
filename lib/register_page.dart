@@ -27,6 +27,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final _email = TextEditingController();
   final _phone = TextEditingController();
   final _password = TextEditingController();
+  final _passwordFocusNode = FocusNode();
 
   bool _hidePassword = true;
   bool _memuat = false;
@@ -37,6 +38,7 @@ class _RegisterPageState extends State<RegisterPage> {
     _email.dispose();
     _phone.dispose();
     _password.dispose();
+    _passwordFocusNode.dispose();
     super.dispose();
   }
 
@@ -47,9 +49,14 @@ class _RegisterPageState extends State<RegisterPage> {
   // CREATE (external): menyimpan akun baru ke tabel MySQL `pengguna`.
   // Kata sandi di-hash oleh server sebelum disimpan.
   Future<void> _register() async {
-    FocusScope.of(context).unfocus();
-
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      if (_passwordValidationError(_password.text) != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _passwordFocusNode.requestFocus();
+        });
+      }
+      return;
+    }
 
     // Nomor disimpan tanpa angka 0 di depan, contoh 081234 -> 81234.
     final localPhone = _phone.text.replaceFirst(RegExp(r'^0+'), '');
@@ -74,6 +81,30 @@ class _RegisterPageState extends State<RegisterPage> {
     } finally {
       if (mounted) setState(() => _memuat = false);
     }
+  }
+
+  void _togglePasswordVisibility() {
+    final wasFocused = _passwordFocusNode.hasFocus;
+    final selection = _password.selection;
+    setState(() => _hidePassword = !_hidePassword);
+
+    if (!wasFocused) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _passwordFocusNode.requestFocus();
+      _password.selection = selection;
+    });
+  }
+
+  String? _passwordValidationError(String? value) {
+    final password = value ?? '';
+    if (password.length < 10 ||
+        !RegExp(r'[a-z]').hasMatch(password) ||
+        !RegExp(r'[A-Z]').hasMatch(password) ||
+        !RegExp(r'[0-9]').hasMatch(password)) {
+      return 'Kata sandi belum memenuhi ketentuan.';
+    }
+    return null;
   }
 
   InputDecoration _inputDecoration(
@@ -256,6 +287,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             'Kata Sandi',
                             TextFormField(
                               controller: _password,
+                              focusNode: _passwordFocusNode,
                               obscureText: _hidePassword,
                               autocorrect: false,
                               enableSuggestions: false,
@@ -264,32 +296,25 @@ class _RegisterPageState extends State<RegisterPage> {
                               onFieldSubmitted: (_) => _register(),
                               decoration: _inputDecoration(
                                 'Buat kata sandi yang kuat',
-                                suffixIcon: IconButton(
-                                  tooltip: _hidePassword
-                                      ? 'Tampilkan kata sandi'
-                                      : 'Sembunyikan kata sandi',
-                                  onPressed: () => setState(
-                                    () => _hidePassword = !_hidePassword,
-                                  ),
-                                  icon: Icon(
-                                    _hidePassword
-                                        ? Icons.visibility_outlined
-                                        : Icons.visibility_off_outlined,
-                                    color: mutedColor,
-                                    size: 20,
+                                suffixIcon: Focus(
+                                  canRequestFocus: false,
+                                  descendantsAreFocusable: false,
+                                  child: IconButton(
+                                    tooltip: _hidePassword
+                                        ? 'Tampilkan kata sandi'
+                                        : 'Sembunyikan kata sandi',
+                                    onPressed: _togglePasswordVisibility,
+                                    icon: Icon(
+                                      _hidePassword
+                                          ? Icons.visibility_outlined
+                                          : Icons.visibility_off_outlined,
+                                      color: mutedColor,
+                                      size: 20,
+                                    ),
                                   ),
                                 ),
                               ),
-                              validator: (value) {
-                                final password = value ?? '';
-                                if (password.length < 10 ||
-                                    !RegExp(r'[a-z]').hasMatch(password) ||
-                                    !RegExp(r'[A-Z]').hasMatch(password) ||
-                                    !RegExp(r'[0-9]').hasMatch(password)) {
-                                  return 'Kata sandi belum memenuhi ketentuan.';
-                                }
-                                return null;
-                              },
+                              validator: _passwordValidationError,
                             ),
                           ),
                           Container(
