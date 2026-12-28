@@ -1,9 +1,4 @@
--- =====================================================================
--- DATABASE EXTERNAL EMBIM (MySQL)
--- Struktur tabel mengikuti TRD (Table Relationship Diagram) EMBIM.
--- Cara pakai: buka phpMyAdmin / MySQL Workbench, lalu jalankan file ini
--- (Import atau copy-paste ke tab SQL).
--- =====================================================================
+
 
 DROP DATABASE IF EXISTS embim_db;
 CREATE DATABASE embim_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

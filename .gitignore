@@ -46,3 +46,5 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+PANDUAN_SETUP_CRUD.md
+api-setup-open_meteo.md

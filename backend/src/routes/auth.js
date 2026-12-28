@@ -6,7 +6,7 @@ const db = require('../db');
 const { asyncHandler, HttpError, wajib, hapusFile } = require('../helpers');
 
 // Kolom yang boleh dikirim ke aplikasi (kata_sandi TIDAK ikut dikirim).
-const KOLOM_PUBLIK = 'id_pengguna, nama, email, no_telepon, dibuat_pada';
+const KOLOM_PUBLIK = 'id_pengguna, nama, email , no_telepon, dibuat_pada';
 
 // CREATE - POST /api/auth/register
 router.post('/register', asyncHandler(async (req, res) => {

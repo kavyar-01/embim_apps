@@ -48,6 +48,7 @@ dependencies:
   retrofit: ">=4.4.0 <5.0.0"
   # Memilih foto KTP dan bukti pembayaran
   file_picker: ">=8.1.0 <11.0.0"
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
