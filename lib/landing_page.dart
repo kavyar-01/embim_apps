@@ -1,7 +1,15 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
-import 'my_bookings_page.dart';
+import 'detail_car.dart' show CarDetailPage;
+import 'models/models.dart';
+import 'my_bookings_page.dart' show MyBookingsPage;
+import 'responsive.dart';
+import 'services/auth_service.dart';
+import 'services/mobil_service.dart';
+import 'utils/format.dart';
+import 'widgets/status_view.dart';
+
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -40,152 +48,108 @@ TextStyle txt(
 }
 
 // ===== Data Konten =====
-const _stats = [
-  ('12+', 'Available Vehicles'),
-  ('48+', 'Customers'),
-  ('4.8★', 'Average Rating'),
-  ('24/7', 'Active Service'),
-];
+// Statistik, kendaraan unggulan, dan testimoni dibaca dari MySQL lewat API
+// (lihat _LandingPageState._muat). Teks di bawah ini adalah konten statis.
 
 const _features = [
   (
     Icons.auto_awesome,
-    'Premium Fleet',
-    'Brand-new luxury vehicles selected for comfort, style and reliability.',
+    'Armada Premium',
+    'Kendaraan mewah terbaru yang dipilih untuk kenyamanan, gaya, dan '
+        'keandalan.',
   ),
   (
     Icons.bolt_outlined,
-    'Booking in Minutes',
-    'A booking process designed to be as easy as possible. Choose a vehicle, '
-        'add a schedule, and confirm.',
+    'Pesan dalam Hitungan Menit',
+    'Proses pemesanan dibuat semudah mungkin. Pilih kendaraan, atur jadwal, '
+        'lalu konfirmasi.',
   ),
   (
     Icons.payments_outlined,
-    'Transparent Prices, No Surprises',
-    'No hidden fees. The price you see is the price you pay — clear, honest '
-        'and competitive.',
+    'Harga Transparan, Tanpa Kejutan',
+    'Tanpa biaya tersembunyi. Harga yang Anda lihat adalah harga yang Anda '
+        'bayar — jelas, jujur, dan bersaing.',
   ),
   (
     Icons.headset_mic_outlined,
-    '24/7 Customer Support',
-    'Our team is ready to help whenever you need us, right from your first '
-        'inquiry.',
+    'Layanan Pelanggan 24/7',
+    'Tim kami siap membantu kapan pun Anda butuhkan, sejak pertanyaan '
+        'pertama.',
   ),
   (
     Icons.verified_user_outlined,
-    'Protected with Full Insurance',
-    'Every rental includes comprehensive insurance protection for your peace '
-        'of mind.',
+    'Dilindungi Asuransi Penuh',
+    'Setiap penyewaan sudah termasuk asuransi menyeluruh agar perjalanan Anda '
+        'lebih tenang.',
   ),
   (
     Icons.location_on_outlined,
-    'Delivery to Your Location',
-    'We deliver your vehicle to your address, hotel, villa or airport.',
+    'Diantar ke Lokasi Anda',
+    'Kami mengantar kendaraan ke alamat, hotel, vila, atau bandara Anda.',
   ),
-];
-
-const _vehicles = [
-  ('Daihatsu Sigra', 'Rp 250.000', 'daihatsu_sigra.jpg'),
-  ('Toyota Avanza', 'Rp 350.000', 'toyota_avanza.jpg'),
-  ('Honda Brio', 'Rp 300.000', 'honda_brio.jpg'),
 ];
 
 const _requirements = [
   (
     Icons.badge_outlined,
-    'Valid Identity Card',
-    'Original or certified copy of Identity Card (KTP/SIM). The identity '
-        'document must be valid and not expired.',
+    'Kartu Identitas yang Berlaku',
+    'KTP/SIM asli atau salinan yang dilegalisasi. Dokumen identitas harus '
+        'masih berlaku.',
   ),
   (
     Icons.badge_outlined,
-    "Driver's License",
-    'You must possess a valid license that allows you to drive private '
-        'vehicles.',
+    'Surat Izin Mengemudi',
+    'Anda wajib memiliki SIM yang berlaku untuk mengemudikan kendaraan '
+        'pribadi.',
   ),
   (
     Icons.person_outline,
-    'Minimum Age Requirement',
-    'You must be at least 21 years old to rent a vehicle.',
+    'Batas Usia Minimum',
+    'Usia minimal 21 tahun untuk menyewa kendaraan.',
   ),
   (
     Icons.photo_camera_outlined,
-    'Self-Identity Photo',
-    'A clear recent selfie or photo of yourself holding your official '
-        'identity card.',
+    'Swafoto dengan Identitas',
+    'Swafoto terbaru yang jelas sambil memegang kartu identitas resmi Anda.',
   ),
   (
     Icons.phone_outlined,
-    'Valid Contact Information',
-    'Valid email address and phone number. We will use this information to '
-        'confirm your booking.',
+    'Kontak yang Aktif',
+    'Alamat email dan nomor telepon yang aktif. Kami memakainya untuk '
+        'mengonfirmasi pemesanan Anda.',
   ),
   (
     Icons.credit_card_outlined,
-    'Valid Payment Method',
-    'Valid credit card, debit card, or digital payment method to secure your '
-        'booking.',
+    'Metode Pembayaran yang Sah',
+    'Kartu kredit, kartu debit, atau dompet digital yang sah untuk '
+        'mengamankan pemesanan Anda.',
   ),
 ];
 
 const _notes = [
-  'All documents must be clear, legible, and in good condition.',
-  'International renters are required to present a passport and '
-      'International Driving Permit (IDP).',
-  'We reserve the right to request additional documents or verification if '
-      'necessary.',
+  'Semua dokumen harus jelas, terbaca, dan dalam kondisi baik.',
+  'Penyewa warga negara asing wajib menunjukkan paspor dan Surat Izin '
+      'Mengemudi Internasional (IDP).',
+  'Kami berhak meminta dokumen atau verifikasi tambahan bila diperlukan.',
 ];
 
 const _steps = [
-  (Icons.person_add_outlined, 'Create Account'),
-  (Icons.search, 'Choose a Vehicle'),
-  (Icons.calendar_today_outlined, 'Fill the Form'),
-  (Icons.credit_card_outlined, 'Payment'),
-  (Icons.check_circle_outline, 'Confirmation'),
-  (Icons.vpn_key_outlined, 'Pick Up & Drive!'),
-];
-
-const _reviews = [
-  (
-    'Dudi Santoso',
-    'Pelayanan sangat memuaskan. Kendaraan dalam kondisi prima dan proses '
-        'pemesanan sangat mudah.',
-  ),
-  (
-    'Sari Dewi',
-    'Harga terjangkau dengan kualitas kendaraan yang sangat baik. Customer '
-        'service responsif dan ramah.',
-  ),
-  (
-    'Ahmad Fauzi',
-    'Proses booking sangat mudah dan cepat. Kendaraan diantarkan tepat waktu '
-        'sesuai lokasi yang diminta.',
-  ),
-  (
-    'Rina Kusuma',
-    'Kendaraan bersih dan terawat. Driver yang mengantarkan sangat '
-        'profesional.',
-  ),
-  (
-    'Doni Pratama',
-    'Pengalaman sewa yang sangat menyenangkan. Harga transparan, tidak ada '
-        'biaya tersembunyi.',
-  ),
-  (
-    'Maya Anggraini',
-    'Secara keseluruhan pelayanan cukup baik. Beberapa hal bisa ditingkatkan '
-        'namun saya cukup puas.',
-  ),
+  (Icons.person_add_outlined, 'Buat Akun'),
+  (Icons.search, 'Pilih Kendaraan'),
+  (Icons.calendar_today_outlined, 'Isi Formulir'),
+  (Icons.credit_card_outlined, 'Pembayaran'),
+  (Icons.check_circle_outline, 'Konfirmasi'),
+  (Icons.vpn_key_outlined, 'Ambil & Berkendara!'),
 ];
 
 const _footerLinks = [
-  ('QUICK LINKS', ['Home', 'Browse Cars', 'How You Car', 'About Us']),
+  ('TAUTAN CEPAT', ['Beranda', 'Cari Mobil', 'Cara Menyewa', 'Tentang Kami']),
   (
-    'RESOURCES',
-    ['Help Center', 'Terms of Service', 'Privacy Policy', 'Insurance'],
+    'INFORMASI',
+    ['Pusat Bantuan', 'Ketentuan Layanan', 'Kebijakan Privasi', 'Asuransi'],
   ),
   (
-    'CONTACT',
+    'KONTAK',
     [
       'Jl. Sudirman No. 123, Jakarta, Indonesia',
       '0804-1234-5678',
@@ -386,8 +350,79 @@ class _StatusBar extends StatelessWidget {
 }
 
 // ===== Halaman Utama =====
-class LandingPage extends StatelessWidget {
+class LandingPage extends StatefulWidget {
   const LandingPage({super.key});
+
+  @override
+  State<LandingPage> createState() => _LandingPageState();
+}
+
+class _LandingPageState extends State<LandingPage> {
+  final _service = const MobilService();
+
+  StatistikEmbim? _statistik;
+  List<Mobil> _mobil = [];
+  List<Ulasan> _ulasan = [];
+  bool _memuat = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _muat();
+  }
+
+  // READ (external): statistik, mobil unggulan, dan ulasan dari MySQL.
+  Future<void> _muat() async {
+    setState(() {
+      _memuat = true;
+      _error = null;
+    });
+    try {
+      final hasil = await Future.wait([
+        _service.statistik(),
+        _service.daftar(),
+        _service.ulasanTerbaru(),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _statistik = hasil[0] as StatistikEmbim;
+        // Kendaraan unggulan: 3 mobil tersedia dengan harga termurah.
+        _mobil = (hasil[1] as List<Mobil>).where((m) => m.isTersedia()).toList()
+          ..sort((a, b) => a.hargaPerHari.compareTo(b.hargaPerHari));
+        _ulasan = hasil[2] as List<Ulasan>;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _memuat = false);
+    }
+  }
+
+  Future<void> _logout() async {
+    final yakin = await tanyaKonfirmasi(
+      context,
+      judul: 'Keluar dari akun?',
+      isi: 'Apakah Anda yakin ingin logout?',
+      labelYa: 'Ya',
+      labelTidak: 'Tidak',
+    );
+    if (!yakin) return;
+
+    await AuthService.instance.logout();
+    if (mounted) tampilkanPesan(context, 'Anda telah keluar.');
+  }
+
+  List<(String, String)> get _stats {
+    final st = _statistik;
+    final rating = st?.ratingRataRata;
+    return [
+      (st == null ? '–' : '${st.jumlahMobil}', 'Kendaraan Tersedia'),
+      (st == null ? '–' : '${st.jumlahPelanggan}', 'Pelanggan'),
+      (rating == null ? '–' : '${rating.toStringAsFixed(1)}★', 'Rating Rata-rata'),
+      ('24/7', 'Layanan Aktif'),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -404,34 +439,56 @@ class LandingPage extends StatelessWidget {
           style: txt(22, weight: .w800, color: kBlue),
         ),
         actions: [
-          Center(
-            child: TextButton(
-              onPressed: () => Navigator.of(context).pushNamed('/login'),
-              child: Text(
-                'Login',
-                style: txt(14, weight: .w600, color: kBody),
-              ),
-            ),
-          ),
-          Center(
-            child: FilledButton(
-              onPressed: () => Navigator.of(context).pushNamed('/register'),
-              style: FilledButton.styleFrom(
-                backgroundColor: kBlue,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+          ValueListenableBuilder(
+            valueListenable: AuthService.instance.penggunaAktif,
+            builder: (context, akun, _) => Center(
+              child: TextButton(
+                onPressed: () => Navigator.of(context).pushNamed('/login'),
+                child: Text(
+                  akun == null ? 'Masuk' : 'Halo, ${akun.namaDepan}',
+                  style: txt(14, weight: .w600, color: kBody),
                 ),
               ),
-              child: Text(
-                'Sign Up',
-                style: txt(14, weight: .w700, color: Colors.white),
-              ),
             ),
           ),
-          // Ikon sidebar (belum berfungsi)
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.menu, color: kDark),
+          ValueListenableBuilder(
+            valueListenable: AuthService.instance.penggunaAktif,
+            builder: (context, akun, _) => Center(
+              child: akun == null
+                  ? FilledButton(
+                      onPressed: () =>
+                          Navigator.of(context).pushNamed('/register'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: kBlue,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: Text(
+                        'Daftar',
+                        style: txt(14, weight: .w700, color: Colors.white),
+                      ),
+                    )
+                  : OutlinedButton(
+                      onPressed: _logout,
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: Colors.white.withValues(alpha: 0.7),
+                        foregroundColor: const Color(0xFFDC2626),
+                        side: const BorderSide(color: Color(0xFFDC2626)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: Text(
+                        'Logout',
+                        style: txt(
+                          14,
+                          weight: .w700,
+                          color: const Color(0xFFDC2626),
+                        ),
+                      ),
+                    ),
+            ),
           ),
           const SizedBox(width: 8),
         ],
@@ -448,18 +505,28 @@ class LandingPage extends StatelessWidget {
       // Navigasi bawah
       bottomNavigationBar: const EmbimBottomNavBar(),
       // Isi halaman
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            _heroSection(),
-            _whyChooseUsSection(),
-            _vehiclesSection(),
-            _requirementsSection(),
-            _bookingFlowSection(context),
-            _testimonialsSection(),
-            _newsletterSection(),
-            _footerSection(),
-          ],
+      body: RefreshIndicator(
+        onRefresh: _muat,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Column(
+            children: [
+              _heroSection(),
+              _whyChooseUsSection(_stats),
+              _vehiclesSection(
+                context,
+                mobil: _mobil.take(3).toList(),
+                memuat: _memuat,
+                error: _error,
+                onCobaLagi: _muat,
+              ),
+              _requirementsSection(),
+              _bookingFlowSection(context),
+              _testimonialsSection(ulasan: _ulasan, memuat: _memuat),
+              _newsletterSection(),
+              _footerSection(),
+            ],
+          ),
         ),
       ),
     );
@@ -473,10 +540,10 @@ class EmbimBottomNavBar extends StatelessWidget {
   final int activeIndex;
 
   static const _items = [
-    (Icons.home_outlined, 'Home'),
-    (Icons.event_available_outlined, 'My Booking'),
-    (Icons.build_outlined, 'Maintenance'),
-    (Icons.person_outline, 'Account'),
+    (Icons.home_outlined, 'Beranda'),
+    (Icons.event_available_outlined, 'Pesanan'),
+    (Icons.build_outlined, 'Perawatan'),
+    (Icons.person_outline, 'Akun'),
   ];
 
   void _onTap(BuildContext context, int index) {
@@ -490,9 +557,7 @@ class EmbimBottomNavBar extends StatelessWidget {
         break;
       case 1:
         Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (context) => const MyBookingsPage(),
-          ),
+          MaterialPageRoute<void>(builder: (context) => const MyBookingsPage()),
         );
         break;
       case 3:
@@ -519,59 +584,62 @@ class EmbimBottomNavBar extends StatelessWidget {
         color: Colors.white,
         border: Border(top: BorderSide(color: kBorder)),
       ),
-      child: Row(
-        children: [
-          for (final (i, (icon, label)) in _items.indexed)
-            Expanded(
-              child: InkWell(
-                onTap: () => _onTap(context, i),
-                borderRadius: BorderRadius.circular(16),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 2,
-                    vertical: 4,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 46,
-                        height: 30,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: i == activeIndex ? kBlueLight : null,
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        child: Icon(
-                          icon,
-                          size: 22,
-                          color: i == activeIndex ? kBlue : kMuted,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      SizedBox(
-                        height: 18,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
+      child: KontenTengah(
+        maxWidth: 600,
+        child: Row(
+          children: [
+            for (final (i, (icon, label)) in _items.indexed)
+              Expanded(
+                child: InkWell(
+                  onTap: () => _onTap(context, i),
+                  borderRadius: BorderRadius.circular(16),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 2,
+                      vertical: 4,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 46,
+                          height: 30,
                           alignment: Alignment.center,
-                          child: Text(
-                            label,
-                            maxLines: 1,
-                            textAlign: TextAlign.center,
-                            style: txt(
-                              11.5,
-                              weight: .w500,
-                              color: i == activeIndex ? kBlue : kBody,
+                          decoration: BoxDecoration(
+                            color: i == activeIndex ? kBlueLight : null,
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: Icon(
+                            icon,
+                            size: 22,
+                            color: i == activeIndex ? kBlue : kMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        SizedBox(
+                          height: 18,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.center,
+                            child: Text(
+                              label,
+                              maxLines: 1,
+                              textAlign: TextAlign.center,
+                              style: txt(
+                                12,
+                                weight: .w500,
+                                color: i == activeIndex ? kBlue : kBody,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -596,7 +664,10 @@ Widget _section(
             )
           : null,
     ),
-    child: Column(crossAxisAlignment: .stretch, children: children),
+    child: KontenTengah(
+      maxWidth: 1080,
+      child: Column(crossAxisAlignment: .stretch, children: children),
+    ),
   );
 }
 
@@ -612,7 +683,7 @@ List<Widget> _header(
       Text(
         eyebrow,
         textAlign: align,
-        style: txt(11, weight: .w800, color: kBlue, spacing: 0.6),
+        style: txt(12, weight: .w800, color: kBlue, spacing: 0.6),
       ),
       const SizedBox(height: 8),
     ],
@@ -623,11 +694,17 @@ List<Widget> _header(
     ),
     if (subtitle != null) ...[
       const SizedBox(height: 10),
-      Text(
-        subtitle,
-        textAlign: align,
-        style: txt(14.5, color: kBody, height: 1.55),
-      ),
+      if (center)
+        KontenTengah(
+          maxWidth: 640,
+          child: Text(
+            subtitle,
+            textAlign: align,
+            style: txt(15, color: kBody, height: 1.55),
+          ),
+        )
+      else
+        Text(subtitle, style: txt(15, color: kBody, height: 1.55)),
     ],
     const SizedBox(height: 28),
   ];
@@ -666,17 +743,17 @@ BoxDecoration _card({
   );
 }
 
-Widget _button(String label, {bool outlined = false}) {
+Widget _button(String label, {bool outlined = false, VoidCallback? onPressed}) {
   final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(8));
   final text = Text(
     label,
-    style: txt(14.5, weight: .w700, color: outlined ? kBlue : Colors.white),
+    style: txt(15, weight: .w700, color: outlined ? kBlue : Colors.white),
   );
   return SizedBox(
     height: 48,
     child: outlined
         ? OutlinedButton(
-            onPressed: () {},
+            onPressed: onPressed ?? () {},
             style: OutlinedButton.styleFrom(
               shape: shape,
               side: const BorderSide(color: kBlue, width: 1.2),
@@ -684,7 +761,7 @@ Widget _button(String label, {bool outlined = false}) {
             child: text,
           )
         : FilledButton(
-            onPressed: () {},
+            onPressed: onPressed ?? () {},
             style: FilledButton.styleFrom(shape: shape),
             child: text,
           ),
@@ -705,14 +782,14 @@ Widget _noImage(BuildContext context, Object error, StackTrace? stack) {
 
 // ===== Hero =====
 Widget _heroSection() {
-  final title = txt(40, weight: .w800, height: 1.12, spacing: -1);
+  final title = txt(36, weight: .w800, height: 1.15, spacing: -1);
   return _section(padding: const EdgeInsets.fromLTRB(24, 56, 24, 72), [
     Text.rich(
       TextSpan(
         children: [
-          TextSpan(text: 'Easy Mobility\n', style: title),
+          TextSpan(text: 'Mobilitas Mudah\n', style: title),
           TextSpan(
-            text: 'Booking In Minutes',
+            text: 'Pesan dalam Hitungan Menit',
             style: title.copyWith(color: kBlue),
           ),
         ],
@@ -720,49 +797,62 @@ Widget _heroSection() {
       textAlign: .center,
     ),
     const SizedBox(height: 20),
-    Text(
-      'The most practical premium car rental solution for those who want a '
-      'hassle-free experience. Because your vacation or business trip '
-      'deserves the best!',
-      textAlign: .center,
-      style: txt(15, color: kBody, height: 1.55),
+    KontenTengah(
+      maxWidth: 640,
+      child: Text(
+        'Solusi sewa mobil premium paling praktis untuk Anda yang ingin '
+        'pengalaman tanpa repot. Karena liburan atau perjalanan bisnis Anda '
+        'layak mendapatkan yang terbaik!',
+        textAlign: .center,
+        style: txt(15, color: kBody, height: 1.55),
+      ),
     ),
     const SizedBox(height: 44),
-    Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Image.asset('assets/images/hero_car.png', errorBuilder: _noImage),
+    KontenTengah(
+      maxWidth: 560,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Image.asset(
+          'assets/images/hero_car.png',
+          errorBuilder: _noImage,
+        ),
+      ),
     ),
   ]);
 }
 
 // ===== Why Choose Us =====
-Widget _whyChooseUsSection() {
+Widget _whyChooseUsSection(List<(String, String)> stats) {
   return _section(padding: const EdgeInsets.fromLTRB(24, 24, 24, 64), [
     ..._header(
-      'A Driving Experience Like No Other',
-      eyebrow: 'WHY CHOOSE US',
+      'Pengalaman Berkendara Tiada Duanya',
+      eyebrow: 'MENGAPA MEMILIH KAMI',
       subtitle:
-          'More than just a car rental — we bring comfort, trust, and a '
-          'driving freedom for every journey.',
+          'Lebih dari sekadar sewa mobil — kami menghadirkan kenyamanan, '
+          'kepercayaan, dan kebebasan berkendara di setiap perjalanan.',
     ),
-    // Kartu fitur
-    for (final (icon, title, description) in _features)
-      Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(16),
-        decoration: _card(shadow: true),
-        child: Column(
-          crossAxisAlignment: .start,
-          children: [
-            _badge(icon),
-            const SizedBox(height: 14),
-            Text(title, style: txt(17, weight: .w700)),
-            const SizedBox(height: 8),
-            Text(description, style: txt(13, color: kBody, height: 1.45)),
-          ],
-        ),
-      ),
-    const SizedBox(height: 16),
+    // Kartu fitur: 1 kolom di ponsel, 2–3 kolom di tablet
+    GridResponsif(
+      lebarMinKartu: 280,
+      children: [
+        for (final (icon, title, description) in _features)
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: _card(shadow: true),
+            child: Column(
+              crossAxisAlignment: .start,
+              children: [
+                _badge(icon),
+                const SizedBox(height: 14),
+                Text(title, style: txt(17, weight: .w700)),
+                const SizedBox(height: 8),
+                Text(description, style: txt(14, color: kBody, height: 1.5)),
+              ],
+            ),
+          ),
+      ],
+    ),
+    const SizedBox(height: 32),
     // Statistik
     Container(
       padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 8),
@@ -773,7 +863,7 @@ Widget _whyChooseUsSection() {
       child: Row(
         crossAxisAlignment: .start,
         children: [
-          for (final (value, label) in _stats)
+          for (final (value, label) in stats)
             Expanded(
               child: Column(
                 children: [
@@ -785,7 +875,7 @@ Widget _whyChooseUsSection() {
                   Text(
                     label,
                     textAlign: .center,
-                    style: txt(10, color: Colors.white, height: 1.3),
+                    style: txt(11, color: Colors.white, height: 1.3),
                   ),
                 ],
               ),
@@ -797,15 +887,21 @@ Widget _whyChooseUsSection() {
 }
 
 // ===== Featured Vehicles =====
-Widget _vehiclesSection() {
+Widget _vehiclesSection(
+  BuildContext context, {
+  required List<Mobil> mobil,
+  required bool memuat,
+  String? error,
+  VoidCallback? onCobaLagi,
+}) {
   return _section(gradient: true, [
-    Text('Featured Vehicles', style: txt(28, weight: .w800, spacing: -0.5)),
+    Text('Kendaraan Unggulan', style: txt(28, weight: .w800, spacing: -0.5)),
     const SizedBox(height: 8),
     Row(
       children: [
         Expanded(
           child: Text(
-            'Discover our car collection.',
+            'Jelajahi koleksi mobil kami.',
             style: txt(14, color: kBody),
           ),
         ),
@@ -816,7 +912,7 @@ Widget _vehiclesSection() {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
               child: Text(
-                'View All',
+                'Lihat Semua',
                 style: txt(
                   14,
                   weight: .w700,
@@ -830,52 +926,74 @@ Widget _vehiclesSection() {
       ],
     ),
     const SizedBox(height: 24),
-    // Kartu mobil
-    for (final (name, price, image) in _vehicles)
-      Container(
-        margin: const EdgeInsets.only(bottom: 20),
-        clipBehavior: .antiAlias,
-        decoration: _card(border: kBlueBorder),
-        child: Column(
-          crossAxisAlignment: .stretch,
-          children: [
-            AspectRatio(
-              aspectRatio: 16 / 9,
-              child: Image.asset(
-                'assets/images/$image',
-                fit: .cover,
-                errorBuilder: _noImage,
-              ),
+    if (memuat)
+      const LoadingView(pesan: 'Memuat kendaraan dari database...')
+    else if (error != null)
+      ErrorView(pesan: error, onCobaLagi: onCobaLagi)
+    else if (mobil.isEmpty)
+      const EmptyView(pesan: 'Belum ada kendaraan tersedia.')
+    else
+    // Kartu mobil (dari tabel `mobil` di MySQL)
+    GridResponsif(
+      lebarMinKartu: 260,
+      jarak: 20,
+      children: [
+        for (final m in mobil)
+          Container(
+            clipBehavior: .antiAlias,
+            decoration: _card(border: kBlueBorder),
+            child: Column(
+              crossAxisAlignment: .stretch,
+              children: [
+                AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: Image.asset(
+                    m.gambar,
+                    fit: .cover,
+                    errorBuilder: _noImage,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: .stretch,
+                    children: [
+                      Text(m.nama, style: txt(18, weight: .w700)),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${m.transmisi}   •   ${m.jumlahKursi} Kursi   •   AC',
+                        style: txt(13, color: kMuted),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        formatRupiah(m.hargaPerHari),
+                        style: txt(20, weight: .w800, color: kBlue),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'PER HARI',
+                        style: txt(11, color: kMuted, spacing: 0.5),
+                      ),
+                      const SizedBox(height: 16),
+                      _button(
+                        'Sewa Sekarang',
+                        outlined: true,
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (context) =>
+                                CarDetailPage(idMobil: m.idMobil),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: .stretch,
-                children: [
-                  Text(name, style: txt(18, weight: .w700)),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Manual   •   5 Seats   •   AC',
-                    style: txt(12.5, color: kMuted),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    price,
-                    style: txt(20, weight: .w800, color: kBlue),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'PER DAY',
-                    style: txt(10.5, color: kMuted, spacing: 0.5),
-                  ),
-                  const SizedBox(height: 16),
-                  _button('Rent Now', outlined: true),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
+      ],
+    ),
+    const SizedBox(height: 24),
     // Titik penanda halaman
     Row(
       mainAxisAlignment: .center,
@@ -899,40 +1017,46 @@ Widget _vehiclesSection() {
 Widget _requirementsSection() {
   return _section([
     ..._header(
-      'Booking Requirements',
+      'Persyaratan Pemesanan',
       subtitle:
-          'To ensure a smooth rental process, please prepare the following '
-          'documents and fulfill these requirements before making a booking.',
+          'Agar proses sewa berjalan lancar, siapkan dokumen berikut dan '
+          'penuhi persyaratan ini sebelum memesan.',
     ),
     // Kartu syarat
-    for (final (icon, title, description) in _requirements)
-      Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: _card(color: kBlueLight, border: null),
-        child: Row(
-          crossAxisAlignment: .start,
-          children: [
-            _badge(icon),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: .start,
-                children: [
-                  Text(title, style: txt(15, weight: .w700)),
-                  const SizedBox(height: 4),
-                  Text(
-                    description,
-                    style: txt(12.5, color: kBody, height: 1.45),
+    GridResponsif(
+      lebarMinKartu: 320,
+      kolomMaks: 2,
+      jarak: 12,
+      children: [
+        for (final (icon, title, description) in _requirements)
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: _card(color: kBlueLight, border: null),
+            child: Row(
+              crossAxisAlignment: .start,
+              children: [
+                _badge(icon),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: .start,
+                    children: [
+                      Text(title, style: txt(15, weight: .w700)),
+                      const SizedBox(height: 4),
+                      Text(
+                        description,
+                        style: txt(13, color: kBody, height: 1.5),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+      ],
+    ),
     const SizedBox(height: 18),
-    // Important Notes
+    // Catatan penting
     Container(
       padding: const EdgeInsets.all(18),
       decoration: _card(color: const Color(0xFFF8FAFF), border: kBlueBorder),
@@ -943,7 +1067,7 @@ Widget _requirementsSection() {
             children: [
               const Icon(Icons.info_outline, size: 18, color: kDark),
               const SizedBox(width: 6),
-              Text('Important Notes', style: txt(15, weight: .w700)),
+              Text('Catatan Penting', style: txt(15, weight: .w700)),
             ],
           ),
           const SizedBox(height: 12),
@@ -952,7 +1076,7 @@ Widget _requirementsSection() {
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
                 '•  $note',
-                style: txt(12, color: kBody, height: 1.5),
+                style: txt(13, color: kBody, height: 1.5),
               ),
             ),
         ],
@@ -965,40 +1089,50 @@ Widget _requirementsSection() {
 Widget _bookingFlowSection(BuildContext context) {
   return _section(gradient: true, [
     ..._header(
-      'Booking Flow EMBIM',
-      eyebrow: 'FAST & EASY',
+      'Alur Pemesanan EMBIM',
+      eyebrow: 'CEPAT & MUDAH',
       subtitle:
-          'From choosing a vehicle to hitting the road — it only takes a few '
-          'steps!',
+          'Dari memilih kendaraan sampai mulai berkendara — cukup beberapa '
+          'langkah!',
     ),
     // Kartu langkah
-    for (final (i, (icon, title)) in _steps.indexed)
-      Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: _card(border: kBlueBorder),
-        child: Row(
-          children: [
-            _badge(icon, size: 44),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: .start,
-                children: [
-                  Text(
-                    'STEP ${i + 1}',
-                    style: txt(10.5, weight: .w800, color: kBlue, spacing: 0.4),
+    GridResponsif(
+      lebarMinKartu: 280,
+      jarak: 12,
+      children: [
+        for (final (i, (icon, title)) in _steps.indexed)
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: _card(border: kBlueBorder),
+            child: Row(
+              children: [
+                _badge(icon, size: 44),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: .start,
+                    children: [
+                      Text(
+                        'LANGKAH ${i + 1}',
+                        style: txt(
+                          11,
+                          weight: .w800,
+                          color: kBlue,
+                          spacing: 0.4,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(title, style: txt(16, weight: .w700)),
+                    ],
                   ),
-                  const SizedBox(height: 2),
-                  Text(title, style: txt(15.5, weight: .w700)),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
-    const SizedBox(height: 20),
-    // Tombol Start Booking
+          ),
+      ],
+    ),
+    const SizedBox(height: 24),
+    // Tombol mulai pesan
     Center(
       child: FilledButton(
         onPressed: () => Navigator.of(context).pushNamed('/car_catalog'),
@@ -1010,8 +1144,8 @@ Widget _bookingFlowSection(BuildContext context) {
           ),
         ),
         child: Text(
-          'Start Booking Now  →',
-          style: txt(14.5, weight: .w700, color: Colors.white),
+          'Mulai Pesan Sekarang  →',
+          style: txt(15, weight: .w700, color: Colors.white),
         ),
       ),
     ),
@@ -1019,44 +1153,59 @@ Widget _bookingFlowSection(BuildContext context) {
 }
 
 // ===== Testimonials =====
-Widget _testimonialsSection() {
+Widget _testimonialsSection({
+  required List<Ulasan> ulasan,
+  required bool memuat,
+}) {
   return _section([
     ..._header(
-      'What Our Customers Say',
-      subtitle: 'Real stories from travelers who chose EMBIM.',
+      'Kata Pelanggan Kami',
+      subtitle: 'Cerita nyata dari pelanggan yang memilih EMBIM.',
       center: false,
     ),
-    // Kartu testimoni
-    for (final (name, quote) in _reviews)
-      Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(18),
-        decoration: _card(shadow: true),
-        child: Column(
-          crossAxisAlignment: .start,
-          children: [
-            Row(
-              children: List.filled(
-                5,
-                const Icon(
-                  Icons.star_rounded,
-                  size: 19,
-                  color: Color(0xFFFDC700),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text('“$quote”', style: txt(14, height: 1.6)),
-            const Divider(height: 28, color: kBorder),
-            Text(name, style: txt(13, weight: .w700)),
-            const SizedBox(height: 2),
-            Text(
-              'VERIFIED RENTER',
-              style: txt(9.5, weight: .w800, color: kBlue, spacing: 0.4),
-            ),
-          ],
-        ),
+    if (!memuat && ulasan.isEmpty)
+      const EmptyView(
+        pesan: 'Belum ada ulasan. Ulasan pelanggan muncul di sini setelah '
+            'pesanan selesai dan diberi ulasan.',
+        icon: Icons.rate_review_outlined,
       ),
+    // Kartu testimoni (dari tabel `ulasan` di MySQL)
+    GridResponsif(
+      lebarMinKartu: 280,
+      children: [
+        for (final u in ulasan)
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: _card(shadow: true),
+            child: Column(
+              crossAxisAlignment: .start,
+              children: [
+                Row(
+                  children: [
+                    for (var i = 1; i <= 5; i++)
+                      Icon(
+                        Icons.star_rounded,
+                        size: 19,
+                        color: i <= u.rating
+                            ? const Color(0xFFFDC700)
+                            : const Color(0xFFE5E7EB),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text('“${u.komentar}”', style: txt(14, height: 1.6)),
+                const Divider(height: 28, color: kBorder),
+                Text(u.namaPengguna ?? 'Pelanggan', style: txt(13, weight: .w700)),
+                const SizedBox(height: 2),
+                Text(
+                  'PENYEWA ${(u.namaMobil ?? 'TERVERIFIKASI').toUpperCase()}',
+                  style: txt(11, weight: .w800, color: kBlue, spacing: 0.4),
+                ),
+              ],
+            ),
+          ),
+      ],
+    ),
   ]);
 }
 
@@ -1069,29 +1218,37 @@ Widget _newsletterSection() {
 
   return _section([
     ..._header(
-      'Never Miss a Deal!',
+      'Jangan Lewatkan Promo!',
       subtitle:
-          'Subscribe to get the latest offers, new products, and exclusive '
-          'discounts.',
+          'Berlangganan untuk mendapatkan penawaran terbaru, produk baru, dan '
+          'diskon eksklusif.',
     ),
-    TextField(
-      style: txt(14),
-      decoration: InputDecoration(
-        hintText: 'Enter your email',
-        hintStyle: txt(14, color: kMuted),
-        contentPadding: const EdgeInsets.all(16),
-        enabledBorder: border(kBorder),
-        focusedBorder: border(kBlue),
+    KontenTengah(
+      maxWidth: 560,
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          TextField(
+            style: txt(14),
+            decoration: InputDecoration(
+              hintText: 'Masukkan email Anda',
+              hintStyle: txt(14, color: kMuted),
+              contentPadding: const EdgeInsets.all(16),
+              enabledBorder: border(kBorder),
+              focusedBorder: border(kBlue),
+            ),
+          ),
+          const SizedBox(height: 12),
+          _button('Berlangganan'),
+        ],
       ),
     ),
-    const SizedBox(height: 12),
-    _button('Subscribe'),
   ]);
 }
 
 // ===== Footer =====
 Widget _footerSection() {
-  final small = txt(11.5, color: kMuted);
+  final small = txt(12, color: kMuted);
   const socials = [
     FontAwesomeIcons.instagram,
     FontAwesomeIcons.facebookF,
@@ -1105,45 +1262,48 @@ Widget _footerSection() {
     decoration: const BoxDecoration(
       border: Border(top: BorderSide(color: kBorder)),
     ),
-    child: Column(
-      crossAxisAlignment: .start,
-      children: [
-        Text('EMBIM', style: txt(24, weight: .w800)),
-        const SizedBox(height: 12),
-        Text(
-          'Easy Mobility Booking In Minutes. Premium car rental service with '
-          'diverse vehicle choices and easy booking solutions for all your '
-          'driving needs.',
-          style: txt(13.5, color: kBody, height: 1.6),
-        ),
-        const SizedBox(height: 14),
-        // Ikon sosial media
-        Row(
-          children: [
-            for (final icon in socials)
+    child: KontenTengah(
+      maxWidth: 1080,
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          Text('EMBIM', style: txt(24, weight: .w800)),
+          const SizedBox(height: 12),
+          Text(
+            'EMBIM (Easy Mobility Booking In Minutes) adalah layanan sewa mobil '
+            'premium dengan beragam pilihan kendaraan dan pemesanan yang mudah '
+            'untuk semua kebutuhan berkendara Anda.',
+            style: txt(14, color: kBody, height: 1.6),
+          ),
+          const SizedBox(height: 14),
+          // Ikon sosial media
+          Row(
+            children: [
+              for (final icon in socials)
+                Padding(
+                  padding: const EdgeInsets.only(right: 20),
+                  child: FaIcon(icon, size: 18, color: kBody),
+                ),
+            ],
+          ),
+          // Kelompok link
+          for (final (title, items) in _footerLinks) ...[
+            const SizedBox(height: 28),
+            Text(title, style: txt(12, weight: .w800, spacing: 0.4)),
+            const SizedBox(height: 8),
+            for (final item in items)
               Padding(
-                padding: const EdgeInsets.only(right: 20),
-                child: FaIcon(icon, size: 18, color: kBody),
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Text(item, style: txt(14, color: kBody)),
               ),
           ],
-        ),
-        // Kelompok link
-        for (final (title, items) in _footerLinks) ...[
-          const SizedBox(height: 28),
-          Text(title, style: txt(12, weight: .w800, spacing: 0.4)),
-          const SizedBox(height: 8),
-          for (final item in items)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Text(item, style: txt(14, color: kBody)),
-            ),
+          // Copyright
+          const Divider(height: 56, color: kBorder),
+          Text('© 2026 EMBIM. Hak cipta dilindungi.', style: small),
+          const SizedBox(height: 10),
+          Text('Privasi      Ketentuan      Cookie', style: small),
         ],
-        // Copyright
-        const Divider(height: 56, color: kBorder),
-        Text('© 2026 EMBIM. All rights reserved.', style: small),
-        const SizedBox(height: 10),
-        Text('Privacy      Terms      Cookies', style: small),
-      ],
+      ),
     ),
   );
 }

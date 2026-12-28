@@ -1,6 +1,16 @@
 import 'package:flutter/material.dart';
 
+import 'config/api_config.dart';
 import 'landing_page.dart' show EmbimBottomNavBar;
+import 'models/models.dart';
+import 'payment_proof2.dart' show PaymentProofPage2;
+import 'responsive.dart';
+import 'services/auth_service.dart';
+import 'services/file_service.dart';
+import 'services/pembayaran_service.dart';
+import 'services/pemesanan_service.dart';
+import 'utils/format.dart';
+import 'widgets/status_view.dart';
 
 // WARNA DAN GAYA
 
@@ -23,47 +33,173 @@ String rupiah(int amount) {
 
 // HALAMAN UPLOAD BUKTI PEMBAYARAN
 
-class PaymentProofPage extends StatelessWidget {
-  const PaymentProofPage({super.key});
+class PaymentProofPage extends StatefulWidget {
+  const PaymentProofPage({super.key, this.idPemesanan});
+
+  /// id_pemesanan yang dibayar. Jika null, diambil dari argumen route.
+  final int? idPemesanan;
+
+  @override
+  State<PaymentProofPage> createState() => _PaymentProofPageState();
+}
+
+class _PaymentProofPageState extends State<PaymentProofPage> {
+  Pemesanan? _pesanan; // dari MySQL
+  BerkasGambar? _buktiBaru; // gambar yang baru dipilih, belum dikirim
+  bool _memuat = true;
+  bool _menyimpan = false;
+  String? _error;
+  bool _sudahDimuat = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_sudahDimuat) return;
+    _sudahDimuat = true;
+    _muat();
+  }
+
+  int? get _idPemesanan =>
+      widget.idPemesanan ?? ModalRoute.of(context)?.settings.arguments as int?;
+
+  Pembayaran? get _pembayaran => _pesanan?.dataPembayaran;
+
+  // READ (external): data pemesanan + pembayaran dari MySQL.
+  Future<void> _muat() async {
+    final id = _idPemesanan;
+    setState(() {
+      _memuat = true;
+      _error = null;
+    });
+    try {
+      if (id == null) throw Exception('Pemesanan belum dipilih.');
+      final pesanan = await const PemesananService().detail(id);
+      if (mounted) setState(() => _pesanan = pesanan);
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _memuat = false);
+    }
+  }
+
+  Future<void> _pilihBukti() async {
+    try {
+      final file = await const FileService().pilihGambar();
+      if (file != null && mounted) setState(() => _buktiBaru = file);
+    } catch (e) {
+      if (mounted) tampilkanPesan(context, e.toString(), gagal: true);
+    }
+  }
+
+  // DELETE (external): menghapus bukti yang sudah tersimpan di server.
+  Future<void> _hapusBukti() async {
+    if (_buktiBaru != null) {
+      setState(() => _buktiBaru = null); // belum dikirim, cukup dibuang
+      return;
+    }
+    final pembayaran = _pembayaran;
+    if (pembayaran == null || !pembayaran.punyaBukti) return;
+    final yakin = await tanyaKonfirmasi(
+      context,
+      judul: 'Hapus bukti pembayaran?',
+      isi: 'Status pembayaran akan kembali menjadi "Belum Lunas".',
+      labelYa: 'Hapus',
+      labelTidak: 'Batal',
+    );
+    if (!yakin || !mounted) return;
+    try {
+      await denganLoading(
+        context,
+        () => const PembayaranService().hapusBukti(pembayaran.idPembayaran),
+      );
+      if (!mounted) return;
+      tampilkanPesan(context, 'Bukti pembayaran dihapus.');
+      await _muat();
+    } catch (e) {
+      if (mounted) tampilkanPesan(context, e.toString(), gagal: true);
+    }
+  }
+
+  // UPDATE (external): mengirim bukti ke server, status menjadi lunas.
+  Future<void> _konfirmasiPembayaran() async {
+    final pembayaran = _pembayaran;
+    if (pembayaran == null) return;
+    final bukti = _buktiBaru;
+    if (bukti == null && !pembayaran.punyaBukti) {
+      tampilkanPesan(context, 'Unggah bukti pembayaran terlebih dahulu.', gagal: true);
+      return;
+    }
+    setState(() => _menyimpan = true);
+    try {
+      if (bukti != null) {
+        await const PembayaranService().unggahBukti(pembayaran.idPembayaran, bukti);
+      }
+      if (!mounted) return;
+      tampilkanPesan(context, 'Bukti pembayaran berhasil dikirim.');
+      await Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (context) =>
+              PaymentProofPage2(idPemesanan: _pesanan!.idPemesanan),
+        ),
+      );
+    } catch (e) {
+      if (mounted) tampilkanPesan(context, e.toString(), gagal: true);
+    } finally {
+      if (mounted) setState(() => _menyimpan = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (_memuat || _error != null || _pesanan == null) {
+      return Scaffold(
+        backgroundColor: pageBackground,
+        bottomNavigationBar: const EmbimBottomNavBar(activeIndex: -1),
+        body: SafeArea(
+          child: Center(
+            child: _memuat
+                ? const LoadingView(pesan: 'Memuat data pembayaran...')
+                : ErrorView(
+                    pesan: _error ?? 'Pemesanan tidak ditemukan.',
+                    onCobaLagi: _muat,
+                  ),
+          ),
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: pageBackground,
       bottomNavigationBar: const EmbimBottomNavBar(activeIndex: -1),
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _header(context),
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _breadcrumb(context),
-                        const SizedBox(height: 20),
-                        _stepper(),
-                        const SizedBox(height: 20),
-                        _orderSummary(),
-                        const SizedBox(height: 16),
-                        _paymentInstructions(),
-                        const SizedBox(height: 16),
-                        _uploadSection(),
-                        const SizedBox(height: 24),
-                        _confirmButton(context),
-                        const SizedBox(height: 24),
-                      ],
-                    ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _header(context),
+              KontenTengah(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _breadcrumb(context),
+                      const SizedBox(height: 20),
+                      _stepper(),
+                      const SizedBox(height: 20),
+                      _orderSummary(_pesanan!),
+                      const SizedBox(height: 16),
+                      _paymentInstructions(_pesanan!),
+                      const SizedBox(height: 16),
+                      _uploadSection(),
+                      const SizedBox(height: 24),
+                      _confirmButton(context),
+                      const SizedBox(height: 24),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),
@@ -79,47 +215,42 @@ class PaymentProofPage extends StatelessWidget {
         color: Colors.white,
         border: Border(bottom: BorderSide(color: borderColor)),
       ),
-      child: Row(
-        children: [
-          const Expanded(
-            child: Text(
-              'EMBIM',
-              style: TextStyle(
-                color: primaryBlue,
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
+      child: KontenTengah(
+        maxWidth: 648,
+        child: Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'EMBIM',
+                style: TextStyle(
+                  color: primaryBlue,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
-          ),
-          Row(
-            children: [
-              const CircleAvatar(
-                radius: 16,
-                backgroundColor: Color(0xFF1F2937),
-                child: Icon(
-                  Icons.person,
-                  color: Colors.white,
-                  size: 18,
+            Row(
+              children: [
+                const CircleAvatar(
+                  radius: 16,
+                  backgroundColor: Color(0xFF1F2937),
+                  child: Icon(Icons.person, color: Colors.white, size: 18),
                 ),
-              ),
-              const SizedBox(width: 8),
-              const Text(
-                'Algifari',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: ink,
+                const SizedBox(width: 8),
+                Text(
+                  AuthService.instance.pengguna?.namaDepan ?? 'Tamu',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: ink,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              const Icon(
-                Icons.keyboard_arrow_down,
-                size: 20,
-                color: muted,
-              ),
-            ],
-          ),
-        ],
+                const SizedBox(width: 4),
+                const Icon(Icons.keyboard_arrow_down, size: 20, color: muted),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -127,24 +258,21 @@ class PaymentProofPage extends StatelessWidget {
   // BREADCRUMB
 
   Widget _breadcrumb(BuildContext context) {
-    return Row(
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         InkWell(
           onTap: () => Navigator.of(context).maybePop(),
           child: const Text(
-            'Booking Confirmation',
+            'Konfirmasi Pemesanan',
             style: TextStyle(fontSize: 13, color: muted),
           ),
         ),
         const SizedBox(width: 6),
-        const Icon(
-          Icons.chevron_right,
-          size: 16,
-          color: muted,
-        ),
+        const Icon(Icons.chevron_right, size: 16, color: muted),
         const SizedBox(width: 6),
         const Text(
-          'Upload Payment Proof',
+          'Unggah Bukti Pembayaran',
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
@@ -164,18 +292,14 @@ class PaymentProofPage extends StatelessWidget {
       child: Row(
         children: [
           // Step 1 - Booking Created (selesai)
-          const Icon(
-            Icons.check_circle,
-            color: Color(0xFF22C55E),
-            size: 22,
-          ),
+          const Icon(Icons.check_circle, color: Color(0xFF15803D), size: 22),
           const SizedBox(width: 6),
           const Text(
-            'Booking Created',
+            'Pesanan Dibuat',
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF22C55E),
+              color: Color(0xFF15803D),
             ),
           ),
           const SizedBox(width: 12),
@@ -200,7 +324,7 @@ class PaymentProofPage extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           const Text(
-            'Upload Proof',
+            'Unggah Bukti',
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -228,13 +352,7 @@ class PaymentProofPage extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 6),
-          const Text(
-            'Completed',
-            style: TextStyle(
-              fontSize: 13,
-              color: muted,
-            ),
-          ),
+          const Text('Selesai', style: TextStyle(fontSize: 13, color: muted)),
         ],
       ),
     );
@@ -242,7 +360,7 @@ class PaymentProofPage extends StatelessWidget {
 
   // ORDER SUMMARY
 
-  Widget _orderSummary() {
+  Widget _orderSummary(Pemesanan p) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -261,7 +379,7 @@ class PaymentProofPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'ORDER SUMMARY',
+            'RINGKASAN PESANAN',
             style: TextStyle(
               color: muted,
               fontSize: 12,
@@ -283,7 +401,7 @@ class PaymentProofPage extends StatelessWidget {
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Image.asset(
-                  'assets/images/fortuner.png',
+                  p.mobil.gambar,
                   fit: BoxFit.cover,
                   errorBuilder: (_, error, stackTrace) {
                     return const Center(
@@ -293,25 +411,22 @@ class PaymentProofPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Toyota Fortuner',
-                      style: TextStyle(
+                      p.mobil.nama,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: ink,
                       ),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
-                      '2025',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: muted,
-                      ),
+                      '${p.mobil.tahun} • ${p.mobil.noPelat}',
+                      style: const TextStyle(fontSize: 13, color: muted),
                     ),
                   ],
                 ),
@@ -321,20 +436,22 @@ class PaymentProofPage extends StatelessWidget {
           const SizedBox(height: 20),
 
           // Detail booking
+          _orderDetailRow('No. Pemesanan', p.nomor),
+          const SizedBox(height: 10),
           _orderDetailRow(
-            'Booking No.',
-            'Created after payment',
-            valueItalic: true,
+            'Periode Sewa',
+            '${formatTanggal(p.tanggalAmbil)} – ${formatTanggal(p.tanggalKembali)}',
           ),
           const SizedBox(height: 10),
           _orderDetailRow(
-            'Rental Period',
-            '13 Mei 2026 – 10 Oct 2026',
+            'Metode Pembayaran',
+            p.dataPembayaran?.metode.namaMetode ?? '-',
           ),
           const SizedBox(height: 10),
           _orderDetailRow(
-            'Payment Method',
-            'DANA',
+            'Status',
+            p.isLunas ? 'Lunas' : 'Menunggu Pembayaran',
+            valueItalic: !p.isLunas,
           ),
           const SizedBox(height: 16),
           const Divider(color: borderColor, height: 1),
@@ -353,7 +470,7 @@ class PaymentProofPage extends StatelessWidget {
                 ),
               ),
               Text(
-                rupiah(2250000),
+                rupiah(p.totalBayar),
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -375,13 +492,7 @@ class PaymentProofPage extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 13,
-            color: muted,
-          ),
-        ),
+        Text(label, style: const TextStyle(fontSize: 13, color: muted)),
         Text(
           value,
           style: TextStyle(
@@ -397,7 +508,8 @@ class PaymentProofPage extends StatelessWidget {
 
   // PAYMENT INSTRUCTIONS
 
-  Widget _paymentInstructions() {
+  Widget _paymentInstructions(Pemesanan p) {
+    final metode = p.dataPembayaran?.metode;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -417,14 +529,10 @@ class PaymentProofPage extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.access_time,
-                size: 18,
-                color: primaryBlue,
-              ),
+              const Icon(Icons.access_time, size: 18, color: primaryBlue),
               const SizedBox(width: 8),
               const Text(
-                'Payment Instructions',
+                'Instruksi Pembayaran',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
@@ -434,12 +542,11 @@ class PaymentProofPage extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          const Text(
-            'Make payment via DANA to:',
-            style: TextStyle(
-              fontSize: 13,
-              color: ink,
-            ),
+          Text(
+            metode == null
+                ? 'Metode pembayaran belum dipilih.'
+                : metode.tampilkanInstruksi(),
+            style: const TextStyle(fontSize: 13, color: ink, height: 1.45),
           ),
           const SizedBox(height: 12),
 
@@ -453,11 +560,16 @@ class PaymentProofPage extends StatelessWidget {
             ),
             child: Column(
               children: [
-                _paymentDetailRow('Phone Number', '0812-2144-7689'),
+                _paymentDetailRow('Metode', metode?.namaMetode ?? '-'),
                 const SizedBox(height: 10),
-                _paymentDetailRow('Account Name', 'PT EMBIM Indonesia'),
+                _paymentDetailRow(
+                  metode?.labelNomor ?? 'Nomor Tujuan',
+                  metode?.noTujuan ?? '-',
+                ),
                 const SizedBox(height: 10),
-                _paymentDetailRow('Amount', rupiah(2550000)),
+                _paymentDetailRow('Nama Akun', metode?.namaAkun ?? '-'),
+                const SizedBox(height: 10),
+                _paymentDetailRow('Jumlah', rupiah(p.totalBayar)),
               ],
             ),
           ),
@@ -470,13 +582,7 @@ class PaymentProofPage extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 13,
-            color: muted,
-          ),
-        ),
+        Text(label, style: const TextStyle(fontSize: 13, color: muted)),
         Text(
           value,
           style: const TextStyle(
@@ -510,7 +616,7 @@ class PaymentProofPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'UPLOAD PAYMENT PROOF',
+            'UNGGAH BUKTI PEMBAYARAN',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
@@ -520,16 +626,38 @@ class PaymentProofPage extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           const Text(
-            'Screenshot or photo of your transfer / payment receipt.',
-            style: TextStyle(
-              fontSize: 13,
-              color: muted,
-            ),
+            'Tangkapan layar atau foto bukti transfer/pembayaran Anda.',
+            style: TextStyle(fontSize: 13, color: muted),
           ),
           const SizedBox(height: 16),
 
-          // Area upload
-          Container(
+          // Area upload: pratinjau bukti baru / bukti dari server / kosong
+          if (_buktiBaru != null || (_pembayaran?.punyaBukti ?? false))
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: _buktiBaru != null
+                  ? Image.memory(
+                      _buktiBaru!.bytes,
+                      height: 220,
+                      width: double.infinity,
+                      fit: BoxFit.contain,
+                    )
+                  : Image.network(
+                      ApiConfig.fileUrl(_pembayaran!.buktiPembayaran!),
+                      height: 220,
+                      width: double.infinity,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => const SizedBox(
+                        height: 120,
+                        child: Center(child: Icon(Icons.broken_image_outlined)),
+                      ),
+                    ),
+            )
+          else
+          InkWell(
+            onTap: _pilihBukti,
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 36),
             decoration: BoxDecoration(
@@ -546,11 +674,11 @@ class PaymentProofPage extends StatelessWidget {
                 Icon(
                   Icons.image_outlined,
                   size: 40,
-                  color: const Color(0xFFD1D5DB),
+                  color: const Color(0xFF9CA3AF),
                 ),
                 const SizedBox(height: 12),
                 const Text(
-                  'Click to upload proof',
+                  'Ketuk untuk mengunggah bukti',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -559,15 +687,40 @@ class PaymentProofPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 const Text(
-                  'JPG, PNG, WebP • Max 5 MB',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: muted,
-                  ),
+                  'JPG, PNG, WebP • Maks. 5 MB',
+                  style: TextStyle(fontSize: 12, color: muted),
                 ),
               ],
             ),
           ),
+          ),
+          if (_buktiBaru != null || (_pembayaran?.punyaBukti ?? false)) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _buktiBaru != null
+                        ? '${_buktiBaru!.nama} (belum dikirim)'
+                        : 'Bukti tersimpan di server',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12, color: muted),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: _pilihBukti,
+                  icon: const Icon(Icons.swap_horiz, size: 18),
+                  label: const Text('Ganti'),
+                ),
+                TextButton.icon(
+                  onPressed: _hapusBukti,
+                  style: TextButton.styleFrom(foregroundColor: Colors.red),
+                  icon: const Icon(Icons.delete_outline, size: 18),
+                  label: const Text('Hapus'),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 16),
 
           // Catatan
@@ -577,17 +730,13 @@ class PaymentProofPage extends StatelessWidget {
               const Icon(
                 Icons.info_outline,
                 size: 16,
-                color: Color(0xFFFBBF24),
+                color: Color(0xFFD97706),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Ensure the amount and recipient name on the proof are clearly visible.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: muted,
-                    height: 1.4,
-                  ),
+                  'Pastikan jumlah dan nama penerima pada bukti terlihat jelas.',
+                  style: TextStyle(fontSize: 12, color: muted, height: 1.4),
                 ),
               ),
             ],
@@ -604,9 +753,7 @@ class PaymentProofPage extends StatelessWidget {
       width: double.infinity,
       height: 52,
       child: FilledButton(
-        onPressed: () {
-          Navigator.of(context).pushNamed('/payment_proof2');
-        },
+        onPressed: _menyimpan ? null : _konfirmasiPembayaran,
         style: FilledButton.styleFrom(
           backgroundColor: primaryBlue,
           foregroundColor: Colors.white,
@@ -619,7 +766,16 @@ class PaymentProofPage extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
-        child: const Text('Confirm Payment'),
+        child: _menyimpan
+            ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: Colors.white,
+                ),
+              )
+            : const Text('Konfirmasi Pembayaran'),
       ),
     );
   }

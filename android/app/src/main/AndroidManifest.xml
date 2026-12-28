@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Izin internet agar aplikasi bisa memanggil API EMBIM (MySQL) -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="embim_apps"
+        android:usesCleartextTraffic="true"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

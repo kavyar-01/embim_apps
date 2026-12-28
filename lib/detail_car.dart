@@ -4,6 +4,13 @@ import 'package:flutter/material.dart';
 
 import 'atur_perjalanan.dart' show AturPerjalananPage;
 import 'landing_page.dart' show EmbimBottomNavBar;
+import 'models/mobil.dart';
+import 'my_bookings_page.dart' show MyBookingsPage;
+import 'responsive.dart';
+import 'services/auth_service.dart';
+import 'services/draf_service.dart';
+import 'services/mobil_service.dart';
+import 'widgets/status_view.dart';
 
 void main() {
   runApp(
@@ -26,7 +33,7 @@ class CarDetailMobileApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'EMBIM — Car Rental',
+      title: 'EMBIM — Sewa Mobil',
       debugShowCheckedModeBanner: false,
       locale: DevicePreview.locale(context),
       builder: DevicePreview.appBuilder,
@@ -99,14 +106,14 @@ String displayDate(DateTime date) {
     'Feb',
     'Mar',
     'Apr',
-    'May',
+    'Mei',
     'Jun',
     'Jul',
-    'Aug',
+    'Agu',
     'Sep',
-    'Oct',
+    'Okt',
     'Nov',
-    'Dec',
+    'Des',
   ];
 
   return '${date.day} ${months[date.month - 1]} ${date.year}';
@@ -121,10 +128,15 @@ DateTime nextCalendarDay(DateTime date) {
 class CarDetailPage extends StatefulWidget {
   const CarDetailPage({
     super.key,
+    this.idMobil,
     this.onNavigate,
     this.onBooking,
     this.navigationIndex = 0,
   }) : assert(navigationIndex >= 0 && navigationIndex < 4);
+
+  /// id_mobil yang ditampilkan. Jika null, diambil dari argumen route
+  /// (Navigator.pushNamed(context, '/detail_car', arguments: id)).
+  final int? idMobil;
 
   // Hubungkan dengan navigasi aplikasi Anda.
   final ValueChanged<String>? onNavigate;
@@ -147,6 +159,46 @@ class _CarDetailPageState extends State<CarDetailPage> {
   DateTime? _pickup;
   DateTime? _returnDate;
 
+  final _service = const MobilService();
+  Mobil? _mobil; // dari tabel `mobil` MySQL
+  List<Mobil> _lainnya = [];
+  bool _memuat = true;
+  String? _error;
+  bool _sudahDimuat = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_sudahDimuat) return;
+    _sudahDimuat = true;
+    _muat();
+  }
+
+  int? get _idMobil =>
+      widget.idMobil ?? ModalRoute.of(context)?.settings.arguments as int?;
+
+  // READ (external): detail mobil dan kendaraan lainnya dari MySQL.
+  Future<void> _muat() async {
+    final id = _idMobil;
+    setState(() {
+      _memuat = true;
+      _error = null;
+    });
+    try {
+      if (id == null) throw Exception('Mobil belum dipilih dari katalog.');
+      final mobil = await _service.detail(id);
+      final lainnya = await _service.daftar(kecuali: id);
+      if (!mounted) return;
+      setState(() {
+        _mobil = mobil;
+        _lainnya = lainnya.take(3).toList();
+      });
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _memuat = false);
+    }
+  }
 
   void _navigate(String route) {
     if (widget.onNavigate != null) {
@@ -168,6 +220,12 @@ class _CarDetailPageState extends State<CarDetailPage> {
     }
     if (route == 'signup') {
       Navigator.of(context).pushNamed('/register');
+      return;
+    }
+    if (route == 'bookings') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (context) => const MyBookingsPage()),
+      );
       return;
     }
 
@@ -203,7 +261,9 @@ class _CarDetailPageState extends State<CarDetailPage> {
       initialDate: initial.isAfter(last) ? last : initial,
       firstDate: first,
       lastDate: last,
-      helpText: pickup ? 'Select pickup date' : 'Select return date',
+      helpText: pickup
+          ? 'Pilih tanggal pengambilan'
+          : 'Pilih tanggal pengembalian',
     );
 
     if (!mounted || selected == null) return;
@@ -221,127 +281,153 @@ class _CarDetailPageState extends State<CarDetailPage> {
     });
   }
 
-  void _continueBooking() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (context) => const AturPerjalananPage()),
+  // CREATE (internal): membuat draf pemesanan di SQLite untuk mobil ini,
+  // lalu lanjut mengatur perjalanan.
+  Future<void> _continueBooking() async {
+    final mobil = _mobil;
+    if (mobil == null) return;
+    try {
+      await const DrafService().buatDari(mobil);
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          settings: const RouteSettings(name: AturPerjalananPage.routeName),
+          builder: (context) => const AturPerjalananPage(),
+        ),
+      );
+    } catch (e) {
+      if (mounted) tampilkanPesan(context, e.toString(), gagal: true);
+    }
+  }
+
+  void _bukaMobil(Mobil mobil) {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (context) => CarDetailPage(idMobil: mobil.idMobil),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_memuat || _error != null || _mobil == null) {
+      return Scaffold(
+        bottomNavigationBar: const EmbimBottomNavBar(activeIndex: -1),
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _header(),
+              Expanded(
+                child: Center(
+                  child: _memuat
+                      ? const LoadingView(pesan: 'Memuat detail mobil...')
+                      : ErrorView(
+                          pesan: _error ?? 'Mobil tidak ditemukan.',
+                          onCobaLagi: _muat,
+                        ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    final mobil = _mobil!;
     return Scaffold(
       bottomNavigationBar: const EmbimBottomNavBar(activeIndex: -1),
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _header(),
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton.icon(
-                            onPressed: () => _navigate('browse'),
-                            icon: const Icon(Icons.arrow_back, size: 16),
-                            label: const Text('Back to Cars'),
-                            style: TextButton.styleFrom(
-                              foregroundColor: muted,
-                              padding: EdgeInsets.zero,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _header(),
+              KontenTengah(
+                maxWidth: 760,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: OutlinedButton.icon(
+                          onPressed: () => _navigate('maintenance'),
+                          icon: const Icon(Icons.build_outlined, size: 16),
+                          label: const Text('Pusat Perawatan'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: primaryBlue,
+                            side: const BorderSide(color: Color(0xFFBEDBFF)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
                             ),
                           ),
                         ),
-                        const SizedBox(height: 12),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: OutlinedButton.icon(
-                            onPressed: () => _navigate('maintenance'),
-                            icon: const Icon(Icons.build_outlined, size: 16),
-                            label: const Text('Maintenance Hub'),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: primaryBlue,
-                              side: const BorderSide(color: Color(0xFFBEDBFF)),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
+                      ),
+                      const SizedBox(height: 16),
+                      _HeroCard(mobil: mobil),
+                      const SizedBox(height: 16),
+                      _bookingCard(),
+                      const SizedBox(height: 16),
+                      _SectionCard(
+                        title: 'Deskripsi',
+                        icon: Icons.description_outlined,
+                        child: Text(
+                          mobil.deskripsi.isEmpty
+                              ? '${mobil.nama} siap menemani perjalanan Anda.'
+                              : mobil.deskripsi,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            height: 1.6,
+                            color: Color(0xFF4A5565),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      _Highlights(mobil: mobil),
+                      const SizedBox(height: 16),
+                      const _SectionCard(
+                        title: 'Denda & Pengembalian Dana',
+                        icon: Icons.info_outline,
+                        iconColor: muted,
+                        child: Column(
+                          children: [
+                            _PolicyNotice(
+                              title: 'Denda Keterlambatan',
+                              description:
+                                  'Pengembalian kendaraan melewati '
+                                  'tanggal yang ditentukan dikenakan denda '
+                                  'Rp 700.000 per hari keterlambatan.',
+                              icon: Icons.warning_amber_rounded,
+                              color: Color(0xFFE7000B),
+                              background: Color(0xFFFEF2F2),
+                              outline: Color(0xFFFFC9C9),
                             ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        const _HeroCard(),
-                        const SizedBox(height: 16),
-                        _bookingCard(),
-                        const SizedBox(height: 16),
-                        const _SectionCard(
-                          title: 'Description',
-                          icon: Icons.description_outlined,
-                          child: Text(
-                            'The Toyota Fortuner is a premium 7-seater '
-                            'SUV built for both city driving and off-road '
-                            'adventures. With a powerful diesel engine, '
-                            'spacious interior, and advanced safety '
-                            "features, it's the perfect choice for family "
-                            'trips or business travel. Experience unmatched '
-                            'comfort and confidence on every journey.',
-                            style: TextStyle(
-                              fontSize: 16,
-                              height: 1.5,
-                              color: Color(0xFF4A5565),
+                            SizedBox(height: 16),
+                            _PolicyNotice(
+                              title: 'Kebijakan Pembatalan',
+                              description:
+                                  'Pembatalan mengembalikan 80% dari total '
+                                  'harga. 20% dipotong untuk biaya '
+                                  'administrasi.',
+                              icon: Icons.history,
+                              color: Color(0xFFBB4D00),
+                              background: Color(0xFFFFFBEB),
+                              outline: Color(0xFFFEE685),
                             ),
-                          ),
+                          ],
                         ),
-                        const SizedBox(height: 16),
-                        const _Highlights(),
-                        const SizedBox(height: 16),
-                        const _SectionCard(
-                          title: 'Fine & Refund Policy',
-                          icon: Icons.info_outline,
-                          iconColor: muted,
-                          child: Column(
-                            children: [
-                              _PolicyNotice(
-                                title: 'Late Fine',
-                                description:
-                                    'Returning the vehicle past the '
-                                    'specified date will incur a fine of '
-                                    'Rp 700.000 / day of delay.',
-                                icon: Icons.warning_amber_rounded,
-                                color: Color(0xFFE7000B),
-                                background: Color(0xFFFEF2F2),
-                                outline: Color(0xFFFFC9C9),
-                              ),
-                              SizedBox(height: 16),
-                              _PolicyNotice(
-                                title: 'Cancellation Policy',
-                                description:
-                                    'Cancellation refunds 80% of the '
-                                    'total price. 20% is deducted for '
-                                    'admin fees.',
-                                icon: Icons.history,
-                                color: Color(0xFFBB4D00),
-                                background: Color(0xFFFFFBEB),
-                                outline: Color(0xFFFEE685),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        const _Requirements(),
-                        const SizedBox(height: 16),
-                        _otherVehicles(),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 16),
+                      const _Requirements(),
+                      const SizedBox(height: 16),
+                      _otherVehicles(),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),
@@ -350,94 +436,88 @@ class _CarDetailPageState extends State<CarDetailPage> {
 
   Widget _header() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
       decoration: const BoxDecoration(
         color: Colors.white,
         border: Border(bottom: BorderSide(color: borderColor)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              if (Navigator.of(context).canPop()) ...[
-                IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.arrow_back, color: ink),
-                  tooltip: 'Kembali',
-                ),
-                const SizedBox(width: 4),
-              ],
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => Navigator.of(context).popUntil((r) => r.isFirst),
-                  child: const Text(
-                    'EMBIM',
-                    style: TextStyle(
-                      color: primaryBlue,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
+      child: KontenTengah(
+        maxWidth: 728,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                if (Navigator.of(context).canPop()) ...[
+                  Transform.translate(
+                    offset: const Offset(-8, 0),
+                    child: IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.arrow_back, color: ink),
+                      tooltip: 'Kembali',
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () =>
+                        Navigator.of(context).popUntil((r) => r.isFirst),
+                    child: const Text(
+                      'EMBIM',
+                      style: TextStyle(
+                        color: primaryBlue,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              TextButton(
-                onPressed: () => _navigate('login'),
-                child: const Text('Login', style: TextStyle(color: ink)),
-              ),
-              const SizedBox(width: 8),
-              FilledButton(
-                onPressed: () => _navigate('signup'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF155DFC),
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size(0, 36),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  shape: const StadiumBorder(),
-                  textStyle: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
+                ValueListenableBuilder(
+                  valueListenable: AuthService.instance.penggunaAktif,
+                  builder: (context, akun, _) => akun == null
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            TextButton(
+                              onPressed: () => _navigate('login'),
+                              child: const Text(
+                                'Masuk',
+                                style: TextStyle(color: ink),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            FilledButton(
+                              onPressed: () => _navigate('signup'),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: const Color(0xFF155DFC),
+                                foregroundColor: Colors.white,
+                                minimumSize: const Size(0, 36),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
+                                shape: const StadiumBorder(),
+                                textStyle: const TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              child: const Text('Daftar'),
+                            ),
+                          ],
+                        )
+                      : const SizedBox.shrink(),
                 ),
-                child: const Text('Sign Up'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _navItem('Home', 'home'),
-              _navItem('Browse Cars', 'browse', selected: true),
-              _navItem('My Bookings', 'bookings'),
-              _navItem('Contact Us', 'contact'),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _navItem(String label, String route, {bool selected = false}) {
-    return TextButton(
-      onPressed: () => _navigate(route),
-      style: TextButton.styleFrom(
-        backgroundColor: selected ? const Color(0xFFEFF6FF) : null,
-        foregroundColor: selected ? primaryBlue : const Color(0xFF4A5565),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        minimumSize: const Size(0, 36),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        textStyle: const TextStyle(
-          fontFamily: 'Inter',
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      child: Text(label),
-    );
-  }
+
 
   Widget _bookingCard() {
     return Container(
@@ -458,24 +538,24 @@ class _CarDetailPageState extends State<CarDetailPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text(
-            'RENTAL PRICE',
+            'HARGA SEWA',
             style: TextStyle(
-              color: Color(0xFF99A1AF),
+              color: Color(0xFF6A7282),
               fontSize: 12,
               letterSpacing: 1,
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 8),
-          const Text.rich(
+          Text.rich(
             TextSpan(
               children: [
                 TextSpan(
-                  text: 'Rp 750.000',
-                  style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900),
+                  text: rupiah(_mobil!.hargaPerHari),
+                  style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900),
                 ),
-                TextSpan(
-                  text: ' / day',
+                const TextSpan(
+                  text: ' / hari',
                   style: TextStyle(
                     fontSize: 14,
                     color: muted,
@@ -498,7 +578,7 @@ class _CarDetailPageState extends State<CarDetailPage> {
                 const SizedBox(width: 8),
                 const Expanded(
                   child: Text(
-                    'AVAILABLE STOCK',
+                    'STOK TERSEDIA',
                     style: TextStyle(
                       color: Color(0xFF1C398E),
                       fontSize: 12,
@@ -515,9 +595,9 @@ class _CarDetailPageState extends State<CarDetailPage> {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Text(
-                    '2 Unit',
-                    style: TextStyle(
+                  child: Text(
+                    '${_mobil!.stok} unit',
+                    style: const TextStyle(
                       color: primaryBlue,
                       fontWeight: FontWeight.w900,
                     ),
@@ -528,7 +608,7 @@ class _CarDetailPageState extends State<CarDetailPage> {
           ),
           const SizedBox(height: 20),
           FilledButton(
-            onPressed: _continueBooking,
+            onPressed: _mobil!.isTersedia() ? _continueBooking : null,
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFF195CFF),
               foregroundColor: Colors.white,
@@ -537,7 +617,7 @@ class _CarDetailPageState extends State<CarDetailPage> {
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Flexible(child: Text('Continue Booking')),
+                Flexible(child: Text('Lanjutkan Pemesanan')),
                 SizedBox(width: 8),
                 Icon(Icons.arrow_forward, size: 20),
               ],
@@ -545,11 +625,11 @@ class _CarDetailPageState extends State<CarDetailPage> {
           ),
           const SizedBox(height: 16),
           const Text(
-            'NO HIDDEN FEES. INSTANT CONFIRMATION.',
+            'TANPA BIAYA TERSEMBUNYI. KONFIRMASI INSTAN.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Color(0xFF99A1AF),
-              fontSize: 10,
+              color: Color(0xFF6A7282),
+              fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: .3,
             ),
@@ -570,12 +650,12 @@ class _CarDetailPageState extends State<CarDetailPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'OTHER VEHICLES',
+                    'KENDARAAN LAINNYA',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
                   ),
                   SizedBox(height: 4),
                   Text(
-                    'Explore more options from our fleet',
+                    'Jelajahi pilihan lain dari armada kami',
                     style: TextStyle(fontSize: 14, color: muted),
                   ),
                 ],
@@ -583,36 +663,24 @@ class _CarDetailPageState extends State<CarDetailPage> {
             ),
             TextButton(
               onPressed: () => _navigate('browse'),
-              child: const Text('View All'),
+              child: const Text('Lihat Semua'),
             ),
           ],
         ),
         const SizedBox(height: 16),
-        _VehicleCard(
-          name: 'Mitsubishi Xpander',
-          year: '2023',
-          transmission: 'Automatic',
-          price: 450000,
-          image: 'xpander',
-          onTap: () => _navigate('xpander'),
-        ),
-        const SizedBox(height: 16),
-        _VehicleCard(
-          name: 'Honda HR-V',
-          year: '2023',
-          transmission: 'Automatic',
-          price: 550000,
-          image: 'hrv',
-          onTap: () => _navigate('hrv'),
-        ),
-        const SizedBox(height: 16),
-        _VehicleCard(
-          name: 'Toyota Innova',
-          year: '2022',
-          transmission: 'Manual',
-          price: 500000,
-          image: 'innova',
-          onTap: () => _navigate('innova'),
+        GridResponsif(
+          lebarMinKartu: 220,
+          children: [
+            for (final lain in _lainnya)
+              _VehicleCard(
+                name: lain.nama,
+                year: '${lain.tahun}',
+                transmission: lain.transmisi,
+                price: lain.hargaPerHari,
+                image: lain.gambar,
+                onTap: () => _bukaMobil(lain),
+              ),
+          ],
         ),
       ],
     );
@@ -650,23 +718,18 @@ class MobileNavigationBar extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _item(0, 'Home', 'home', Icons.home_outlined),
+                    _item(0, 'Beranda', 'home', Icons.home_outlined),
                     const SizedBox(width: 4),
                     _item(
                       1,
-                      'My Booking',
+                      'Pesanan',
                       'bookings',
                       Icons.event_available_outlined,
                     ),
                     const SizedBox(width: 4),
-                    _item(
-                      2,
-                      'Maintenance',
-                      'maintenance',
-                      Icons.build_outlined,
-                    ),
+                    _item(2, 'Perawatan', 'maintenance', Icons.build_outlined),
                     const SizedBox(width: 4),
-                    _item(3, 'Account', 'account', Icons.person_outline),
+                    _item(3, 'Akun', 'account', Icons.person_outline),
                   ],
                 ),
               ),
@@ -715,7 +778,7 @@ class MobileNavigationBar extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 11,
                       height: 1.2,
                       color: color,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
@@ -734,7 +797,9 @@ class MobileNavigationBar extends StatelessWidget {
 // KARTU UTAMA MOBIL
 
 class _HeroCard extends StatelessWidget {
-  const _HeroCard();
+  const _HeroCard({required this.mobil});
+
+  final Mobil mobil;
 
   @override
   Widget build(BuildContext context) {
@@ -742,49 +807,57 @@ class _HeroCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const _CarPhoto(image: 'fortuner', year: '2023', height: 220),
+          _CarPhoto(image: mobil.gambar, year: '${mobil.tahun}', height: 220),
           Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Toyota Fortuner',
-                  style: TextStyle(
+                Text(
+                  mobil.nama,
+                  style: const TextStyle(
                     fontSize: 28,
                     height: 1.28,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Wrap(
+                Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    _Badge(text: '2023'),
-                    _Badge(text: 'Automatic', icon: Icons.settings_outlined),
-                    _Badge(
-                      text: 'Available',
-                      icon: Icons.circle,
-                      background: Color(0xFFD0FAE5),
-                      foreground: Color(0xFF007A55),
-                    ),
+                    _Badge(text: '${mobil.tahun}'),
+                    _Badge(text: mobil.transmisi, icon: Icons.settings_outlined),
+                    _Badge(text: mobil.noPelat, icon: Icons.pin_outlined),
+                    mobil.isTersedia()
+                        ? const _Badge(
+                            text: 'Tersedia',
+                            icon: Icons.circle,
+                            background: Color(0xFFD0FAE5),
+                            foreground: Color(0xFF007A55),
+                          )
+                        : const _Badge(
+                            text: 'Stok Habis',
+                            icon: Icons.circle,
+                            background: Color(0xFFFEF2F2),
+                            foreground: Color(0xFFB91C1C),
+                          ),
                   ],
                 ),
                 const SizedBox(height: 16),
-                const Row(
+                Row(
                   children: [
                     Expanded(
                       child: _FeatureTile(
                         icon: Icons.people_outline,
-                        label: '7 Seats',
+                        label: '${mobil.jumlahKursi} Kursi',
                       ),
                     ),
-                    SizedBox(width: 12),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: _FeatureTile(
                         icon: Icons.bolt_outlined,
-                        label: 'Diesel',
+                        label: mobil.bahanBakar,
                       ),
                     ),
                   ],
@@ -844,11 +917,11 @@ class _CarPhoto extends StatelessWidget {
     return Stack(
       children: [
         Image.asset(
-          'assets/images/$image.png',
+          image, // path aset lengkap dari kolom `gambar` di MySQL
           height: height,
           width: double.infinity,
           fit: BoxFit.cover,
-          semanticLabel: '$image rental vehicle',
+          semanticLabel: 'Kendaraan sewa $image',
           errorBuilder: (_, error, stackTrace) {
             return SizedBox(
               height: height,
@@ -1008,7 +1081,7 @@ class _DateField extends StatelessWidget {
                         value == null ? placeholder : displayDate(value!),
                         style: TextStyle(
                           fontSize: 14,
-                          color: value == null ? const Color(0xFF99A1AF) : ink,
+                          color: value == null ? const Color(0xFF6A7282) : ink,
                         ),
                       ),
                     ),
@@ -1074,12 +1147,14 @@ class _SectionCard extends StatelessWidget {
 // SPESIFIKASI MOBIL
 
 class _Highlights extends StatelessWidget {
-  const _Highlights();
+  const _Highlights({required this.mobil});
+
+  final Mobil mobil;
 
   @override
   Widget build(BuildContext context) {
-    return const _SectionCard(
-      title: 'Vehicle Highlights',
+    return _SectionCard(
+      title: 'Keunggulan Kendaraan',
       icon: Icons.verified_outlined,
       child: Column(
         children: [
@@ -1088,38 +1163,38 @@ class _Highlights extends StatelessWidget {
             children: [
               Expanded(
                 child: _Highlight(
-                  icon: Icons.sync,
-                  title: 'Drivetrain',
-                  value: '4WD',
+                  icon: Icons.pin_outlined,
+                  title: 'Pelat',
+                  value: '${mobil.noPelat} (${mobil.labelPelat})',
                 ),
               ),
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               Expanded(
                 child: _Highlight(
                   icon: Icons.bolt_outlined,
-                  title: 'Engine',
-                  value: '2.4L Turbodiesel',
+                  title: 'Bahan Bakar',
+                  value: mobil.bahanBakar,
                 ),
               ),
             ],
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: _Highlight(
                   icon: Icons.tune,
-                  title: 'Transmission',
-                  value: 'Automatic',
+                  title: 'Transmisi',
+                  value: mobil.transmisi,
                 ),
               ),
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               Expanded(
                 child: _Highlight(
-                  icon: Icons.directions_car_outlined,
-                  title: 'Body Style',
-                  value: 'SUV',
+                  icon: Icons.people_outline,
+                  title: 'Kapasitas',
+                  value: '${mobil.jumlahKursi} penumpang',
                 ),
               ),
             ],
@@ -1162,8 +1237,8 @@ class _Highlight extends StatelessWidget {
           Text(
             title.toUpperCase(),
             style: const TextStyle(
-              fontSize: 10,
-              color: Color(0xFF99A1AF),
+              fontSize: 11,
+              color: Color(0xFF6A7282),
               fontWeight: FontWeight.w700,
               letterSpacing: .3,
             ),
@@ -1258,7 +1333,7 @@ class _Requirements extends StatelessWidget {
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'REQUIREMENTS',
+                    'PERSYARATAN',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
@@ -1270,7 +1345,7 @@ class _Requirements extends StatelessWidget {
             ),
             SizedBox(height: 16),
             Text(
-              'Must be Shown Upon Pick Up',
+              'Wajib Ditunjukkan Saat Pengambilan',
               style: TextStyle(
                 color: Color(0xFF1C398E),
                 fontWeight: FontWeight.w800,
@@ -1278,8 +1353,8 @@ class _Requirements extends StatelessWidget {
             ),
             SizedBox(height: 8),
             Text(
-              'Renters are required to show the following original '
-              'documents when picking up the vehicle:',
+              'Penyewa wajib menunjukkan dokumen asli berikut saat '
+              'mengambil kendaraan:',
               style: TextStyle(
                 fontSize: 14,
                 height: 1.5,
@@ -1287,9 +1362,9 @@ class _Requirements extends StatelessWidget {
               ),
             ),
             SizedBox(height: 16),
-            _RequirementLine('Original ID Card (KTP)'),
+            _RequirementLine('KTP asli'),
             SizedBox(height: 8),
-            _RequirementLine("Driver's License (Active)"),
+            _RequirementLine('SIM yang masih berlaku'),
           ],
         ),
       ),
@@ -1393,7 +1468,7 @@ class _VehicleCard extends StatelessWidget {
                             ),
                           ),
                           const TextSpan(
-                            text: ' / day',
+                            text: ' / hari',
                             style: TextStyle(color: muted, fontSize: 14),
                           ),
                         ],
