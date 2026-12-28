@@ -3,12 +3,7 @@ import 'detail_kecocokan.dart';
 import 'mobil.dart';
 import 'pemesanan.dart';
 
-/// Draf pemesanan yang sedang disusun pengguna, disimpan di SQLite
-/// (penyimpanan internal) tabel `draf_pemesanan`.
-///
-/// Alur: Detail Car membuat draf (Create) → Atur Perjalanan, Detail
-/// Kecocokan, dan Review Pemesanan membaca dan mengubah draf (Read/Update)
-/// → Konfirmasi Pemesanan mengirim draf ke MySQL lalu menghapusnya (Delete).
+
 class DrafPemesanan with PerhitunganSewa {
   DrafPemesanan({
     this.idDraf,

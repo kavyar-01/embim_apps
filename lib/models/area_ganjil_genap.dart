@@ -1,6 +1,6 @@
 import '../utils/format.dart';
 
-/// Kelas AreaGanjilGenap (class diagram) / tabel `area_ganjil_genap` (TRD).
+
 class AreaGanjilGenap {
   const AreaGanjilGenap({
     required this.idArea,

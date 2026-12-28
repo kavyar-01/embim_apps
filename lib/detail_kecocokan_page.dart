@@ -71,7 +71,8 @@ class _DetailKecocokanPageState extends State<DetailKecocokanPage> {
     final yakin = await tanyaKonfirmasi(
       context,
       judul: 'Ganti ke ${mobil.nama}?',
-      isi: '${mobil.noPelat} • ${mobil.labelPelat} • '
+      isi:
+          '${mobil.noPelat} • ${mobil.labelPelat} • '
           '${formatRupiah(mobil.hargaPerHari)}/hari',
       labelYa: 'Ganti',
       labelTidak: 'Batal',
@@ -155,9 +156,13 @@ class _DetailKecocokanPageState extends State<DetailKecocokanPage> {
             ),
             Expanded(
               child: _memuat
-                  ? const Center(child: LoadingView(pesan: 'Mengecek ganjil–genap...'))
+                  ? const Center(
+                      child: LoadingView(pesan: 'Mengecek ganjil–genap...'),
+                    )
                   : _error != null
-                  ? Center(child: ErrorView(pesan: _error!, onCobaLagi: _muat))
+                  ? Center(
+                      child: ErrorView(pesan: _error!, onCobaLagi: _muat),
+                    )
                   : _draf == null
                   ? const Center(
                       child: EmptyView(
@@ -166,251 +171,279 @@ class _DetailKecocokanPageState extends State<DetailKecocokanPage> {
                       ),
                     )
                   : ListView(
-                padding: Responsif.paddingTengah(context),
-                children: [
-                  _kartu(
-                    padding: const EdgeInsets.all(12),
-                    child: Row(
+                      padding: Responsif.paddingTengah(context),
                       children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image.asset(
-                            _draf!.mobil.gambar,
-                            width: 84,
-                            height: 64,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => const SizedBox(
-                              width: 84,
-                              height: 64,
-                              child: Icon(Icons.directions_car, color: _abu),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                        _kartu(
+                          padding: const EdgeInsets.all(12),
+                          child: Row(
                             children: [
-                              Text(
-                                _draf!.mobil.nama,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                  color: _teks,
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.asset(
+                                  _draf!.mobil.gambar,
+                                  width: 84,
+                                  height: 64,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) => const SizedBox(
+                                    width: 84,
+                                    height: 64,
+                                    child: Icon(
+                                      Icons.directions_car,
+                                      color: _abu,
+                                    ),
+                                  ),
                                 ),
                               ),
-                              const SizedBox(height: 8),
-                              Wrap(
-                                spacing: 6,
-                                runSpacing: 6,
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      _draf!.mobil.nama,
+                                      style: const TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w700,
+                                        color: _teks,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Wrap(
+                                      spacing: 6,
+                                      runSpacing: 6,
+                                      children: [
+                                        _chip(
+                                          _draf!.mobil.noPelat,
+                                          _biru,
+                                          Colors.white,
+                                        ),
+                                        _chip(
+                                          _draf!.mobil.labelPelat,
+                                          const Color(0xFFDBEAFE),
+                                          const Color(0xFF1447E6),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEFF6FF),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: const Color(0xFFBEDBFF)),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFFBEDBFF),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  _draf!.areaDipilih.isEmpty
+                                      ? Icons.info_outline
+                                      : _draf!.semuaSesuai
+                                      ? Icons.check_circle_outline
+                                      : Icons.highlight_off,
+                                  color: _biru,
+                                  size: 22,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      _judulStatus,
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w700,
+                                        color: _biru,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      _draf!.areaDipilih.isEmpty
+                                          ? 'Tidak ada area ganjil–genap yang dipilih '
+                                                'untuk diperiksa. Pastikan rute tidak '
+                                                'melewati area pembatasan lain.'
+                                          : 'Digit terakhir '
+                                                '${_draf!.mobil.digitAkhirPelat()} '
+                                                'berarti '
+                                                '${_draf!.mobil.labelPelat.toLowerCase()}. '
+                                                'Cocok pada ${_draf!.jumlahSesuai} dari '
+                                                '${_draf!.detailKecocokan.length} '
+                                                'jadwal yang dicek.',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Color(0xFF4A5565),
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        _kartu(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.pin_outlined,
+                                color: _biru,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text.rich(
+                                  TextSpan(
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      color: _teks,
+                                      height: 1.4,
+                                    ),
+                                    children: [
+                                      const TextSpan(text: 'Pelat '),
+                                      TextSpan(
+                                        text: _paritas,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      TextSpan(
+                                        text:
+                                            ' mengikuti tanggal $_paritas saat '
+                                            'pembatasan aktif (Senin–Jumat).',
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        _kartu(
+                          child: Column(
+                            children: [
+                              Row(
                                 children: [
-                                  _chip(_draf!.mobil.noPelat, _biru, Colors.white),
+                                  const Expanded(
+                                    child: Text(
+                                      'Tanggal & area terpengaruh',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                        color: _teks,
+                                      ),
+                                    ),
+                                  ),
                                   _chip(
-                                    _draf!.mobil.labelPelat,
-                                    const Color(0xFFDBEAFE),
-                                    const Color(0xFF1447E6),
+                                    _draf!.rentangJam,
+                                    const Color(0xFFF1F5F9),
+                                    const Color(0xFF4A5565),
                                   ),
                                 ],
                               ),
+                              const SizedBox(height: 8),
+                              if (_draf!.detailKecocokan.isEmpty)
+                                const EmptyView(
+                                  pesan: 'Tidak ada area ganjil–genap yang dipilih untuk perjalanan ini.',
+                                  icon: Icons.map_outlined,
+                                ),
+                              for (final hasil in _draf!.detailKecocokan)
+                                _barisTanggal(
+                                  formatHariTanggal(hasil.tanggal),
+                                  '${hasil.namaArea} • ${hasil.kota}',
+                                  hasil.isSesuai(),
+                                ),
                             ],
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEFF6FF),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFBEDBFF)),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFBEDBFF),
-                            shape: BoxShape.circle,
+                        const SizedBox(height: 12),
+                        _kartu(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
                           ),
-                          child: Icon(
-                            _draf!.semuaSesuai
-                                ? Icons.check_circle_outline
-                                : Icons.highlight_off,
-                            color: _biru,
-                            size: 22,
+                          child: const Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.shield_outlined,
+                                color: _abu,
+                                size: 18,
+                              ),
+                              SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  'Estimasi ini mengikuti aturan yang dapat dikonfigurasi. Pembatasan bergantung pada area, tanggal, waktu, dan ketentuan aktif terbaru.',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: _abu,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
+                        const SizedBox(height: 12),
+                        _kartu(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                _judulStatus,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                  color: _biru,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Digit terakhir ${_draf!.mobil.digitAkhirPelat()} '
-                                'berarti ${_draf!.mobil.labelPelat.toLowerCase()}. '
-                                'Cocok pada ${_draf!.jumlahSesuai} dari '
-                                '${_draf!.detailKecocokan.length} jadwal yang dicek.',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Color(0xFF4A5565),
-                                  height: 1.4,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  _kartu(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.pin_outlined, color: _biru, size: 20),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text.rich(
-                            TextSpan(
-                              style: const TextStyle(
-                                fontSize: 14,
-                                color: _teks,
-                                height: 1.4,
-                              ),
-                              children: [
-                                const TextSpan(text: 'Pelat '),
-                                TextSpan(
-                                  text: _paritas,
-                                  style: const TextStyle(fontWeight: FontWeight.w700),
-                                ),
-                                TextSpan(
-                                  text: ' mengikuti tanggal $_paritas saat '
-                                      'pembatasan aktif (Senin–Jumat).',
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  _kartu(
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            const Expanded(
-                              child: Text(
-                                'Tanggal & area terpengaruh',
+                              const Text(
+                                'Alternatif yang disarankan',
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
                                   color: _teks,
                                 ),
                               ),
-                            ),
-                            _chip(
-                              _draf!.rentangJam,
-                              const Color(0xFFF1F5F9),
-                              const Color(0xFF4A5565),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        if (_draf!.detailKecocokan.isEmpty)
-                          const EmptyView(
-                            pesan: 'Belum ada area yang dipilih di Atur Perjalanan.',
-                            icon: Icons.map_outlined,
-                          ),
-                        for (final hasil in _draf!.detailKecocokan)
-                          _barisTanggal(
-                            formatHariTanggal(hasil.tanggal),
-                            '${hasil.namaArea} • ${hasil.kota}',
-                            hasil.isSesuai(),
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  _kartu(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    child: const Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(Icons.shield_outlined, color: _abu, size: 18),
-                        SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'Estimasi ini mengikuti aturan yang dapat dikonfigurasi. Pembatasan bergantung pada area, tanggal, waktu, dan ketentuan aktif terbaru.',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: _abu,
-                              height: 1.4,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  _kartu(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Alternatif yang disarankan',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: _teks,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        if (_alternatif.isEmpty)
-                          const Text(
-                            'Tidak ada alternatif yang tersedia saat ini.',
-                            style: TextStyle(fontSize: 12, color: _abu),
-                          )
-                        else
-                          Row(
-                            children: [
-                              for (final (i, mobil) in _alternatif.indexed) ...[
-                                if (i > 0) const SizedBox(width: 10),
-                                Expanded(
-                                  child: _kartuAlternatif(
-                                    mobil.nama,
-                                    '${mobil.noPelat} • ${mobil.labelPelat}',
-                                    () => _pilihAlternatif(mobil),
-                                  ),
+                              const SizedBox(height: 12),
+                              if (_alternatif.isEmpty)
+                                const Text(
+                                  'Tidak ada alternatif yang tersedia saat ini.',
+                                  style: TextStyle(fontSize: 12, color: _abu),
+                                )
+                              else
+                                Row(
+                                  children: [
+                                    for (final (i, mobil)
+                                        in _alternatif.indexed) ...[
+                                      if (i > 0) const SizedBox(width: 10),
+                                      Expanded(
+                                        child: _kartuAlternatif(
+                                          mobil.nama,
+                                          '${mobil.noPelat} • ${mobil.labelPelat}',
+                                          () => _pilihAlternatif(mobil),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
                                 ),
-                              ],
                             ],
                           ),
+                        ),
                       ],
                     ),
-                  ),
-                ],
-              ),
             ),
           ],
         ),
@@ -448,6 +481,7 @@ class _DetailKecocokanPageState extends State<DetailKecocokanPage> {
 
   String get _judulStatus {
     final draf = _draf!;
+    if (draf.areaDipilih.isEmpty) return 'Tidak ada area yang dipilih';
     if (draf.detailKecocokan.isEmpty) return 'Belum ada jadwal yang dicek';
     if (draf.semuaSesuai) return 'Sesuai dengan perjalananmu';
     if (draf.jumlahSesuai == 0) return 'Tidak sesuai dengan perjalananmu';
@@ -537,37 +571,37 @@ class _DetailKecocokanPageState extends State<DetailKecocokanPage> {
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _garis),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  nama,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: _teks,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF8FAFC),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: _garis),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    nama,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: _teks,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  keterangan,
-                  style: const TextStyle(fontSize: 12, color: _abu),
-                ),
-              ],
+                  const SizedBox(height: 2),
+                  Text(
+                    keterangan,
+                    style: const TextStyle(fontSize: 12, color: _abu),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const Icon(Icons.chevron_right, color: _biru, size: 20),
-        ],
-      ),
+            const Icon(Icons.chevron_right, color: _biru, size: 20),
+          ],
+        ),
       ),
     );
   }

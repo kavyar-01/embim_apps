@@ -12,12 +12,18 @@ import 'my_bookings_page.dart' show MyBookingsPage;
 import 'responsive.dart';
 import 'services/auth_service.dart';
 import 'widgets/status_view.dart';
+import 'data/local/local_database.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // READ penyimpanan internal: memuat sesi login dari SQLite sebelum
   // aplikasi tampil, supaya pengguna tetap masuk saat aplikasi dibuka lagi.
   await AuthService.instance.muatSesi();
+
+  final db = await LocalDatabase.instance.database;
+  final baris = await db.query('sesi_pengguna');
+  debugPrint('Isi sesi_pengguna: $baris');
+  
   runApp(
     DevicePreview(
       enabled: !kReleaseMode,

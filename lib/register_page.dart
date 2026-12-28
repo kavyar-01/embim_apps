@@ -58,7 +58,7 @@ class _RegisterPageState extends State<RegisterPage> {
       return;
     }
 
-    // Nomor disimpan tanpa angka 0 di depan, contoh 081234 -> 81234.
+    // Nomor disimpan tanpa angka 0 di depan
     final localPhone = _phone.text.replaceFirst(RegExp(r'^0+'), '');
 
     setState(() => _memuat = true);

@@ -29,7 +29,7 @@ async function sinkronStatus(idPengguna) {
     `UPDATE pemesanan ps
        JOIN pembayaran pb ON pb.id_pemesanan = ps.id_pemesanan
         SET ps.status = CASE
-              WHEN CURDATE() > ps.tanggal_kembali THEN 'selesai'
+              WHEN CURDATE() >= ps.tanggal_kembali THEN 'selesai'
               WHEN CURDATE() >= ps.tanggal_ambil THEN 'berlangsung'
               ELSE 'terkonfirmasi' END
       WHERE ps.status <> 'dibatalkan' AND pb.status_bayar = 'lunas'

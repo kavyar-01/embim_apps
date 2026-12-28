@@ -1,13 +1,6 @@
 import 'package:flutter/foundation.dart';
 
 /// Alamat server API EMBIM (Node.js + MySQL) yang berjalan di laptop.
-///
-/// - Chrome (Flutter Web)      : http://localhost:3000/api
-/// - Emulator Android          : http://10.0.2.2:3000/api
-///   (10.0.2.2 adalah alamat laptop jika dilihat dari dalam emulator)
-/// - HP Android asli (satu WiFi dengan laptop): isi [alamatLaptop] dengan
-///   IP laptop, misalnya '192.168.1.5'. Cek IP lewat perintah `ipconfig`.
-///
 /// Alamat juga bisa diganti saat menjalankan aplikasi tanpa mengubah kode:
 /// flutter run --dart-define=API_URL=http://192.168.1.5:3000/api
 class ApiConfig {

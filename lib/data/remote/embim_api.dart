@@ -4,11 +4,8 @@ import 'package:retrofit/retrofit.dart';
 part 'embim_api.g.dart';
 
 /// PENYIMPANAN EXTERNAL: daftar endpoint REST API EMBIM (Node.js + MySQL).
-///
-/// Retrofit membaca anotasi @GET/@POST/@PUT/@DELETE di bawah ini lalu
-/// membuat kode pemanggil Dio di file embim_api.g.dart.
-/// Jika interface ini diubah, buat ulang file .g.dart dengan:
-///   dart run build_runner build --delete-conflicting-outputs
+/// Retrofit membaca anotasi @GET/@POST/@PUT/@DELETE di bawah ini
+
 @RestApi()
 abstract class EmbimApi {
   factory EmbimApi(Dio dio, {String? baseUrl}) = _EmbimApi;

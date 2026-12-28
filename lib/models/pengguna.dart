@@ -2,7 +2,8 @@ import '../utils/format.dart';
 
 /// Kelas Pengguna (class diagram) / tabel `pengguna` (TRD).
 /// Kata sandi tidak disimpan di objek ini: hash-nya hanya ada di MySQL.
-class Pengguna {
+class 
+Pengguna {
   const Pengguna({
     required this.idPengguna,
     required this.nama,
